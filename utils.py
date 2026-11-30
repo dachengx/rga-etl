@@ -276,12 +276,15 @@ def get_kr_concentration(
     temperature=292,
     recycler_pressure=14.8,
     delta_temperature=3,
+    delta_recycler_pressure=0.5,
 ):
     """Krypton mole fraction in xenon and its standard uncertainty.
 
     Follows Sec. 2 of notes/202611.tex, generalized to n_expansion expansions.
     After the last expansion, the gas near PT1 is pumped and the gas near PTq
     is expanded into the infuser, contributing a further factor 1 / (1 + R).
+    The recycler pressure, volume, equation-of-state, and temperature errors are
+    treated as independent, as are the krypton and xenon temperature errors.
 
     Args:
         delta_v: transducer voltage difference before the first expansion [V].
@@ -289,6 +292,7 @@ def get_kr_concentration(
         temperature: temperature of both krypton and xenon [K].
         recycler_pressure: absolute xenon pressure in the recycler [bar].
         delta_temperature: standard uncertainty of each of the two temperatures [K].
+        delta_recycler_pressure: standard uncertainty of the recycler pressure [bar].
 
     Returns:
         x_kr, x_kr_err: mole fraction and its standard uncertainty.
@@ -316,11 +320,13 @@ def get_kr_concentration(
     p = recycler_pressure * 1e5
     rho_xe = PropsSI("Dmass", "T", temperature, "P", p, "HEOS::Xenon")
     drho_dT = PropsSI("d(Dmass)/d(T)|P", "T", temperature, "P", p, "HEOS::Xenon")
+    drho_dP = PropsSI("d(Dmass)/d(P)|T", "T", temperature, "P", p, "HEOS::Xenon")
     n_xe = rho_xe * BETA_3 / M_XE
     n_xe_rel_err = np.sqrt(
         (BETA_3_ERR / BETA_3) ** 2
         + EOS_REL_ERR**2
         + (abs(drho_dT) * delta_temperature / rho_xe) ** 2
+        + (abs(drho_dP) * delta_recycler_pressure * 1e5 / rho_xe) ** 2
     )
 
     # Mole fraction, krypton and xenon amounts independent
