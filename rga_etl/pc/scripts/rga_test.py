@@ -1,11 +1,11 @@
 import warnings
 
-from rga_etl.databases.utils import init_session, init_instrument
+from rga_etl.databases.utils import init_rga_session, init_instrument
 from rga_etl.pc.rga import init_rga
 
 
 def main():
-    Session = init_session()
+    Session = init_rga_session()
     with Session() as session:
         init_instrument(session)
 

@@ -5,6 +5,8 @@ import json
 
 import paho.mqtt.client as mqtt
 
+from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_SENSOR, MONITOR_BPTP
+
 # -------------------------
 # Config
 # -------------------------
@@ -14,9 +16,9 @@ MONITOR_DIR = os.getenv("MONITOR_DIR", "/app/data")
 
 # Topic published by the PLC -> JSON file read by monitor/index.html
 TOPIC_FILES = {
-    "monitor/pv": "pv_status.json",
-    "monitor/sensor": "sensor_status.json",
-    "monitor/bptp": "bptp_status.json",
+    MONITOR_PV: "pv_status.json",
+    MONITOR_SENSOR: "sensor_status.json",
+    MONITOR_BPTP: "bptp_status.json",
 }
 
 # Status storage

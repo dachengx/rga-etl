@@ -6,9 +6,9 @@ import datetime as dt
 import numpy as np
 from dotenv import load_dotenv
 from sqlalchemy.exc import IntegrityError
-from rga_etl.databases.utils import init_session, init_instrument
+from rga_etl.databases.utils import init_rga_session, init_instrument
 from rga_etl.pc.rga import init_rga, set_rga_parameters_to_execution, rga_turn_off_filament
-from rga_etl.databases.mysql import Execution, PvsTScan, PvsTScanPoint
+from rga_etl.databases.rga import Execution, PvsTScan, PvsTScanPoint
 from rga_etl.pc.fake import fake_p_vs_t_scan
 
 
@@ -90,7 +90,7 @@ def main():
         required=False,
     )
     args = parser.parse_args()
-    Session = init_session()
+    Session = init_rga_session()
     with Session() as session:
         if args.masses is not None:
             masses = args.masses

@@ -13,16 +13,13 @@ The PLC used in this repo is [BRX Do-more PLC BX-DM1E-10ER3-D](https://www.autom
 ## Docker services
 
 All commands, unless emphasized, are running in PowerShell.
-After installation of docker from [Docker Website](https://www.docker.com/), run
-
-```
-mkdir C:\mysql-data
-mkdir C:\grafana-data
-```
+Install docker from [Docker Website](https://www.docker.com/). The MySQL and Grafana data are kept in the Docker volumes `rga-etl_mysql-data` and `rga-etl_grafana-data`.
 
 The containers reach the Mosquitto broker by its service name `mosquitto`, so no IP address is needed in `docker-compose.yml`. Only the PLC needs the PC's IP address: the PLC's `@MQTT_Broker` device points to `169.254.1.106:1883`, the address of the PC's Ethernet adapter connected to the PLC (`Ethernet 2`). Check it by `Get-NetIPAddress | Format-Table InterfaceAlias,IPAddress` (or `ipconfig` in `cmd`), and set it as a static IP so that it does not change after a reboot.
 
-The services are split into two groups. `mosquitto` and the monitor (`monitor_recorder`, `monitor_web`) always start. The RGA control services (`mysql`, `adminer`, `grafana`, `rga_control`) belong to the `rga` profile and start only when it is enabled.
+The services are split into two groups. `mosquitto`, `mysql`, `adminer`, the monitor (`monitor_recorder`, `monitor_web`) and the slow control recorder (`sc_recorder`) always start. The RGA control services (`grafana`, `rga_control`) belong to the `rga` profile and start only when it is enabled.
+
+The MySQL server holds two databases: `rga` for the RGA scans and `slow_control` for the PLC status, see [Slow control database](#slow-control-database).
 
 To start only the monitor, run
 ```
@@ -41,9 +38,9 @@ docker run -it --rm --network rga-etl_default eclipse-mosquitto mosquitto_sub -h
 docker run -it --rm --network rga-etl_default eclipse-mosquitto mosquitto_pub -h mosquitto -p 1883 -t rga/test -m 1
 ```
 
-To connect to grafana, visit `http://localhost:3000/`. To connect to adminer, visit `http://localhost:8090/` with `"server"` set to `mysql`.
+To connect to grafana, visit `http://localhost:3000/`. To connect to adminer, visit `http://localhost:8090/` with `"server"` set to `mysql`, e.g. [http://localhost:8090/?server=mysql&username=rga_user&db=rga](http://localhost:8090/?server=mysql&username=rga_user&db=rga) or `db=slow_control`.
 
-To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts only the monitor services and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/sensor` and `monitor/bptp` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
+To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/sensor` and `monitor/bptp` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
 
 To check the log of `rga_control`, run `docker logs -f rga_control`. To rebuild `rga_control`, run `docker compose -f "$HOME\rga-etl\docker-compose.yml" --profile rga build --no-cache rga_control`.
 
@@ -109,7 +106,8 @@ All settings are read from `.env` at runtime.
 | `MYSQL_PORT` | `3306` | MySQL port |
 | `MYSQL_USER` | `rga_user` | MySQL username |
 | `MYSQL_PASSWORD` | `rgapw` | MySQL password |
-| `MYSQL_DB` | `rga` | MySQL database name |
+| `MYSQL_RGA_DB` | `rga` | MySQL database of the RGA scans |
+| `MYSQL_SC_DB` | `slow_control` | MySQL database of the slow control status |
 
 **Analog scan**
 
@@ -197,4 +195,37 @@ These are set in `docker-compose.yml` under the `rga_control` service:
 | `MYSQL_PORT` | `3306` | MySQL port |
 | `MYSQL_USER` | `rga_user` | MySQL user |
 | `MYSQL_PASSWORD` | `rgapw` | MySQL password |
-| `MYSQL_DB` | `rga` | MySQL database name |
+| `MYSQL_RGA_DB` | `rga` | MySQL database of the RGA scans |
+
+## Slow control database
+
+The `sc_recorder` service subscribes to the same `monitor/*` topics as `monitor_recorder` and saves them to the `slow_control` database (models in `rga_etl/databases/slow_control.py`, next to `rga_etl/databases/rga.py` of the `rga` database). Each topic has its own table with one column per PLC tag, named as in the JSON payload. Times are in UTC, taken when the message is received.
+
+| Topic | Table | Saved |
+|---|---|---|
+| `monitor/pv` | `valve_states` | Only when any valve changes, and once each time `sc_recorder` starts |
+| `monitor/sensor` | `sensor_readings` | Every message (1 Hz) |
+| `monitor/bptp` | `pump_readings` | Every message (1 Hz) |
+
+Rows of `sensor_readings` and `pump_readings` older than about 6 months are downsampled to one row per 10 s (10% of the rate); the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model and to the existing table (`ALTER TABLE ... ADD COLUMN`); `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`).
+
+`mysql/init/01-slow-control.sql` creates the `slow_control` database only when the MySQL volume is initialized. For a volume created before, run it once:
+
+```
+Get-Content mysql\init\01-slow-control.sql | docker exec -i mysql mysql -uroot -prga_user
+```
+
+Grafana has a second data source `Slow Control MySQL` for this database.
+
+### Environment variables for `sc_recorder`
+
+| Variable | Default | Description |
+|---|---|---|
+| `MQTT_BROKER` | `mosquitto` | Hostname of the Mosquitto broker |
+| `MQTT_PORT` | `1883` | MQTT broker port |
+| `MYSQL_HOST` | `mysql` | MySQL container hostname (set in `docker-compose.yml`) |
+| `MYSQL_SC_DB` | `slow_control` | MySQL database of the slow control status |
+| `SC_FLUSH_INTERVAL` | `5` | Seconds between inserts into the database |
+| `SC_MAX_PENDING` | `10800` | Rows kept while the database is unreachable; the oldest are dropped beyond it |
+| `SC_DOWNSAMPLE_AFTER_DAYS` | `182` | Age in days after which the analog readings are downsampled |
+| `SC_DOWNSAMPLE_INTERVAL` | `10` | Seconds per row kept by the downsampling |

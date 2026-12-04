@@ -8,5 +8,6 @@ PLC
 notes
 monitor
 grafana
+mysql
 xtract_monitor
 build

@@ -10,3 +10,11 @@ datasources:
     secureJsonData:
       password: rgapw
     isDefault: true
+  - name: 'Slow Control MySQL'
+    type: mysql
+    access: proxy
+    url: 'mysql:3306'
+    database: slow_control
+    user: rga_user
+    secureJsonData:
+      password: rgapw

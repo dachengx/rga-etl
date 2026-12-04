@@ -6,8 +6,8 @@ import datetime as dt
 
 from sqlalchemy.exc import IntegrityError
 
-from rga_etl.databases.utils import init_session, init_instrument
-from rga_etl.databases.mysql import Execution, PvsTScan, PvsTScanPoint
+from rga_etl.databases.utils import init_rga_session, init_instrument
+from rga_etl.databases.rga import Execution, PvsTScan, PvsTScanPoint
 from rga_etl.pc_plc.http_handlers.shared import (
     DEFAULT_TIMEOUT,
     INIT_COMMANDS,
@@ -125,7 +125,7 @@ class ScanState:
                 f"Scan took {total_elapsed:.1f}s, longer than assigned total_time {total_time}s"
             )
 
-        Session = init_session()
+        Session = init_rga_session()
         with Session() as session:
             instrument = init_instrument(session)
             execution = Execution(instrument_id=instrument.id)

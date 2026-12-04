@@ -1,12 +1,12 @@
-# Services without a profile (mosquitto and the monitor) always start.
-# The RGA control services start only with the 'rga' profile:
-#   docker compose up -d                  # monitor only
-#   docker compose --profile rga up -d    # monitor + RGA control
+# Services without a profile (mosquitto, mysql, adminer, the monitor and the slow control
+# recorder) always start. The RGA control services start only with the 'rga' profile:
+#   docker compose up -d                  # monitor + slow control recording
+#   docker compose --profile rga up -d    # ... + RGA control
 services:
   mysql:
     image: mysql:8.4
     container_name: mysql
-    profiles: ['rga']
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rga_user
       MYSQL_DATABASE: rga
@@ -16,11 +16,15 @@ services:
       - '3306:3306'
     volumes:
       - 'mysql-data:/var/lib/mysql'
+      # Creates the slow_control database when the volume is initialized
+      - './mysql/init:/docker-entrypoint-initdb.d:ro'
 
   adminer:
     image: adminer:5.4.2
     container_name: adminer
-    profiles: ['rga']
+    restart: unless-stopped
+    depends_on:
+      - mysql
     ports:
       - '8090:8080'
 
@@ -79,6 +83,20 @@ services:
       MONITOR_DIR: /app/data
     volumes:
       - './monitor:/app/data'
+
+  sc_recorder:
+    build:
+      context: .
+      dockerfile: sc_recorder/Dockerfile
+    container_name: sc_recorder
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - mysql
+    environment:
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: 1883
+      MYSQL_HOST: mysql
 
   monitor_web:
     image: python:3.12-alpine

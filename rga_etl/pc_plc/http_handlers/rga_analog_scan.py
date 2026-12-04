@@ -5,8 +5,8 @@ import datetime as dt
 import numpy as np
 from sqlalchemy.exc import IntegrityError
 
-from rga_etl.databases.utils import init_session, init_instrument
-from rga_etl.databases.mysql import Execution, AnalogScan, AnalogScanPoint
+from rga_etl.databases.utils import init_rga_session, init_instrument
+from rga_etl.databases.rga import Execution, AnalogScan, AnalogScanPoint
 from rga_etl.pc_plc.http_handlers.shared import (
     DEFAULT_RESPONSE_LENGTH,
     DEFAULT_TIMEOUT,
@@ -172,7 +172,7 @@ def handle_analog_scan(req, data, publish, subscribe):
     # Mirrors: Scans.get_mass_axis() in srsinst.rga, which also uses np.arange.
     mass_axis = np.arange(initial_mass, final_mass + step / 2.0, step)
 
-    Session = init_session()
+    Session = init_rga_session()
     with Session() as session:
         instrument = init_instrument(session)
         execution = Execution(instrument_id=instrument.id)
