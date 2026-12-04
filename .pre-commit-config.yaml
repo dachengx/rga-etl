@@ -3,6 +3,9 @@
 default_language_version:
   python: python3.11
 
+# Never modify the PLC project or its exports: they must stay byte-for-byte as Do-more Designer wrote them
+exclude: ^PLC/
+
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

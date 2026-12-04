@@ -11,6 +11,8 @@ datasources:
       password: rgapw
     isDefault: true
   - name: 'Slow Control MySQL'
+    # Fixed uid, referred to by the dashboards in dashboards/slow_control
+    uid: slow_control
     type: mysql
     access: proxy
     url: 'mysql:3306'

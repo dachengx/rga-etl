@@ -17,7 +17,7 @@ Install docker from [Docker Website](https://www.docker.com/). The MySQL and Gra
 
 The containers reach the Mosquitto broker by its service name `mosquitto`, so no IP address is needed in `docker-compose.yml`. Only the PLC needs the PC's IP address: the PLC's `@MQTT_Broker` device points to `169.254.1.106:1883`, the address of the PC's Ethernet adapter connected to the PLC (`Ethernet 2`). Check it by `Get-NetIPAddress | Format-Table InterfaceAlias,IPAddress` (or `ipconfig` in `cmd`), and set it as a static IP so that it does not change after a reboot.
 
-The services are split into two groups. `mosquitto`, `mysql`, `adminer`, the monitor (`monitor_recorder`, `monitor_web`) and the slow control recorder (`sc_recorder`) always start. The RGA control services (`grafana`, `rga_control`) belong to the `rga` profile and start only when it is enabled.
+The services are split into two groups. `mosquitto`, `mysql`, `adminer`, `grafana`, the monitor (`monitor_recorder`, `monitor_web`) and the slow control recorder (`sc_recorder`) always start. The RGA control service `rga_control` belongs to the `rga` profile and starts only when it is enabled; the RGA dashboards in Grafana that send commands need it.
 
 The MySQL server holds two databases: `rga` for the RGA scans and `slow_control` for the PLC status, see [Slow control database](#slow-control-database).
 
@@ -215,7 +215,7 @@ Rows of `sensor_readings` and `pump_readings` older than about 6 months are down
 Get-Content mysql\init\01-slow-control.sql | docker exec -i mysql mysql -uroot -prga_user
 ```
 
-Grafana has a second data source `Slow Control MySQL` for this database.
+Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for this database, and the dashboard `Slow Control` in the folder of the same name ([http://localhost:3000/d/slow-control](http://localhost:3000/d/slow-control)). It shows the latest PT2001 and PT2104 pressures, MFC flow and TP2001/TP2102 motor temperatures (blank if nothing was saved in the last minute), and their history: pressures on log scales, the MFC setpoint dashed under the measured flow, each point averaged over the panel's time resolution. Dashboards in `grafana/provisioning/dashboards/slow_control` are loaded into that folder, and those in `grafana/provisioning/dashboards/rga` into the `RGA` folder. Each provider must read its own subfolder: Grafana also reads subfolders, so a dashboard seen by two providers is loaded twice and stops updating. Grafana reads the dashboard files only when it starts, so run `docker restart grafana` after editing them.
 
 ### Environment variables for `sc_recorder`
 
@@ -229,3 +229,27 @@ Grafana has a second data source `Slow Control MySQL` for this database.
 | `SC_MAX_PENDING` | `10800` | Rows kept while the database is unreachable; the oldest are dropped beyond it |
 | `SC_DOWNSAMPLE_AFTER_DAYS` | `182` | Age in days after which the analog readings are downsampled |
 | `SC_DOWNSAMPLE_INTERVAL` | `10` | Seconds per row kept by the downsampling |
+
+## Database backup and restore
+
+The `rga` and `slow_control` databases are kept in the Docker volume `rga-etl_mysql-data`, outside the images and containers. They survive `docker compose down`, rebuilding or deleting images, and restarting Docker or Windows. They are deleted by `docker compose down -v`, `docker volume rm rga-etl_mysql-data`, or Docker Desktop's "Clean / Purge data" and "Reset to factory defaults". The volume lives inside Docker Desktop's virtual machine, so it is not a folder that can be opened in Explorer; to keep a copy outside Docker, export the databases with `mysqldump` while `mysql` is running.
+
+To back up both databases to `C:\backup\rga-etl.sql` (create the folder first):
+
+```
+docker exec mysql sh -c "mysqldump -uroot -prga_user --single-transaction --databases rga slow_control > /tmp/rga-etl.sql"
+docker cp mysql:/tmp/rga-etl.sql C:\backup\rga-etl.sql
+docker exec mysql rm /tmp/rga-etl.sql
+```
+
+The dump is written inside the container and then copied out, because redirecting it with `>` in Windows PowerShell can save it as UTF-16, which MySQL cannot read back. `--single-transaction` gives a consistent copy without stopping `sc_recorder`.
+
+To restore, which replaces the tables of both databases with the ones in the file:
+
+```
+docker cp C:\backup\rga-etl.sql mysql:/tmp/rga-etl.sql
+docker exec mysql sh -c "mysql -uroot -prga_user < /tmp/rga-etl.sql"
+docker exec mysql rm /tmp/rga-etl.sql
+```
+
+The dump holds the databases and their data but not the MySQL users. On a new volume, `rga_user` and its access to both databases are created at first start (see [Slow control database](#slow-control-database)), so start `mysql` once before restoring.

@@ -1,6 +1,6 @@
-# Services without a profile (mosquitto, mysql, adminer, the monitor and the slow control
-# recorder) always start. The RGA control services start only with the 'rga' profile:
-#   docker compose up -d                  # monitor + slow control recording
+# Services without a profile (mosquitto, mysql, adminer, grafana, the monitor and the slow control
+# recorder) always start. rga_control starts only with the 'rga' profile:
+#   docker compose up -d                  # monitor + slow control recording and dashboards
 #   docker compose --profile rga up -d    # ... + RGA control
 services:
   mysql:
@@ -31,7 +31,9 @@ services:
   grafana:
     image: grafana/grafana-enterprise:12.4.4
     container_name: grafana
-    profiles: ['rga']
+    restart: unless-stopped
+    depends_on:
+      - mysql
     ports:
       - '3000:3000'
     environment:

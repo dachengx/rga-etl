@@ -1,5 +1,7 @@
 apiVersion: 1
 
+# Each provider reads its own subfolder: Grafana always reads subfolders too, so two providers
+# pointing at nested paths would load the same dashboards twice and stop updating them.
 providers:
   - name: 'RGA dashboards'
     orgId: 1
@@ -7,9 +9,16 @@ providers:
     type: file
     options:
       # This path is inside the container
-      path: '/etc/grafana/provisioning/dashboards'
+      path: '/etc/grafana/provisioning/dashboards/rga'
     updateIntervalSeconds: 10
     allowUiUpdates: true
     disableDeletion: false
-    immutable: false
-    recursive: false
+  - name: 'Slow control dashboards'
+    orgId: 1
+    folder: 'Slow Control'
+    type: file
+    options:
+      path: '/etc/grafana/provisioning/dashboards/slow_control'
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    disableDeletion: false

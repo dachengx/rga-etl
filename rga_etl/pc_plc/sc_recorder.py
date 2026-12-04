@@ -11,6 +11,7 @@ SC_DOWNSAMPLE_INTERVAL seconds. Valve states are never downsampled.
 
 import os
 import json
+import math
 import time
 import threading
 import datetime as dt
@@ -60,10 +61,17 @@ def utcnow():
 
 
 def to_column_value(column, value):
-    """Convert a JSON value to the type of the column, or None if it does not fit."""
+    """Convert a JSON value to the type of the column, or None if it does not fit.
+
+    NaN and infinity, which json.loads accepts, become None too: MySQL rejects them, and one such
+    row would make every insert of the queue fail.
+
+    """
     if isinstance(column.type, Boolean):
         return bool(value) if isinstance(value, (bool, int)) else None
-    return float(value) if isinstance(value, (int, float)) else None
+    if isinstance(value, (int, float)) and math.isfinite(value):
+        return float(value)
+    return None
 
 
 class SlowControlRecorder:
