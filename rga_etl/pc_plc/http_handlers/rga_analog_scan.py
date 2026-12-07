@@ -192,12 +192,10 @@ def handle_analog_scan(req, data, publish, subscribe):
         session.add(scan)
         session.flush()
 
-        session.bulk_save_objects(
-            [
-                AnalogScanPoint(scan_id=scan.id, amu=float(a), intensity=float(i))
-                for a, i in zip(mass_axis, intensities)
-            ]
-        )
+        session.bulk_save_objects([
+            AnalogScanPoint(scan_id=scan.id, amu=float(a), intensity=float(i))
+            for a, i in zip(mass_axis, intensities)
+        ])
         execution.end()
         try:
             session.commit()
@@ -206,14 +204,12 @@ def handle_analog_scan(req, data, publish, subscribe):
 
     req._set_headers(200)
     req.wfile.write(
-        json.dumps(
-            {
-                "status": "ok",
-                "initial_mass": initial_mass,
-                "final_mass": final_mass,
-                "n": n,
-                "total_pressure": total_pressure,
-                "intensities": intensities,
-            }
-        ).encode()
+        json.dumps({
+            "status": "ok",
+            "initial_mass": initial_mass,
+            "final_mass": final_mass,
+            "n": n,
+            "total_pressure": total_pressure,
+            "intensities": intensities,
+        }).encode()
     )

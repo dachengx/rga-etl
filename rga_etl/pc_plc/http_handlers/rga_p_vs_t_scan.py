@@ -89,17 +89,13 @@ class ScanState:
                 logging.info(f"Cycle {i + 1}/{n_cycles} — measuring masses {sorted_masses}")
 
                 for mass in sorted_masses:
-                    responses = run_commands(
-                        [
-                            {
-                                "command": f"MR{mass}\r",
-                                "nocommand": 0,
-                                "noresponse": 0,
-                                "length": 4,
-                                "timeout": DEFAULT_TIMEOUT,
-                            }
-                        ]
-                    )
+                    responses = run_commands([{
+                        "command": f"MR{mass}\r",
+                        "nocommand": 0,
+                        "noresponse": 0,
+                        "length": 4,
+                        "timeout": DEFAULT_TIMEOUT,
+                    }])
                     scan_points.append(
                         PvsTScanPoint(mass=mass, time=cycle_time, intensity=responses[0])
                     )
@@ -183,10 +179,8 @@ def handle_p_vs_t_scan(req, data, publish, subscribe):
 
     req._set_headers(200)
     req.wfile.write(
-        json.dumps(
-            {
-                "status": "ok",
-                "message": f"Scan started for masses {masses}",
-            }
-        ).encode()
+        json.dumps({
+            "status": "ok",
+            "message": f"Scan started for masses {masses}",
+        }).encode()
     )

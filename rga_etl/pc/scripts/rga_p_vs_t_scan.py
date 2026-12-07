@@ -67,12 +67,10 @@ def p_vs_t_scan(session, masses):
     session.add(scan)
     session.flush()
 
-    session.bulk_save_objects(
-        [
-            PvsTScanPoint(scan_id=scan.id, mass=m, time=t, intensity=i)
-            for m, t, i in zip(masses.flatten(), times.flatten(), intensities.flatten())
-        ]
-    )
+    session.bulk_save_objects([
+        PvsTScanPoint(scan_id=scan.id, mass=m, time=t, intensity=i)
+        for m, t, i in zip(masses.flatten(), times.flatten(), intensities.flatten())
+    ])
     execution.end()
     try:
         session.commit()
