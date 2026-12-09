@@ -44,10 +44,10 @@ class ValveState(Base):
     PV2116 = Column(Boolean)
 
 
-class SensorReading(Base):
-    """Pressure and flow readings from ``monitor/sensor``."""
+class PTReading(Base):
+    """Pressure readings from ``monitor/pt``."""
 
-    __tablename__ = "sensor_readings"
+    __tablename__ = "pt_readings"
     id = Column(Integer, primary_key=True)
     time = Column(Timestamp, nullable=False, index=True)
 
@@ -55,8 +55,17 @@ class SensorReading(Base):
     PT2002Bar = Column(Float)  # bar
     PT2003Tor = Column(Float)  # Torr
     PT2104Tor = Column(Float)  # Torr
-    MFCFSetSLPM = Column(Float)  # mass flow controller setpoint, SLPM
-    MFCFMsrSLPM = Column(Float)  # mass flow controller measurement, SLPM
+
+
+class MFCReading(Base):
+    """Mass flow controller readings from ``monitor/mfc``."""
+
+    __tablename__ = "mfc_readings"
+    id = Column(Integer, primary_key=True)
+    time = Column(Timestamp, nullable=False, index=True)
+
+    MFCFSetSLPM = Column(Float)  # setpoint, SLPM
+    MFCFMsrSLPM = Column(Float)  # measurement, SLPM
 
 
 class PumpReading(Base):

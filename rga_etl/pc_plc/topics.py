@@ -1,5 +1,6 @@
 """MQTT topics on which the PLC publishes the slow control status as JSON."""
 
 MONITOR_PV = "monitor/pv"  # valve states
-MONITOR_SENSOR = "monitor/sensor"  # pressure and flow readings
+MONITOR_PT = "monitor/pt"  # pressure readings
+MONITOR_MFC = "monitor/mfc"  # mass flow controller setpoint and measurement
 MONITOR_BPTP = "monitor/bptp"  # booster and turbo pump readings

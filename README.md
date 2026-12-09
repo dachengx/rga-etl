@@ -40,7 +40,7 @@ docker run -it --rm --network rga-etl_default eclipse-mosquitto mosquitto_pub -h
 
 To connect to grafana, visit `http://localhost:3000/`. To connect to adminer, visit `http://localhost:8090/` with `"server"` set to `mysql`, e.g. [http://localhost:8090/?server=mysql&username=rga_user&db=rga](http://localhost:8090/?server=mysql&username=rga_user&db=rga) or `db=slow_control`.
 
-To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/sensor` and `monitor/bptp` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
+To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/pt`, `monitor/mfc` and `monitor/bptp` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
 
 To check the log of `rga_control`, run `docker logs -f rga_control`. To rebuild `rga_control`, run `docker compose -f "$HOME\rga-etl\docker-compose.yml" --profile rga build --no-cache rga_control`.
 
@@ -180,7 +180,8 @@ All RGA topics are prefixed with `rga`. The `rga_control` service publishes the 
 | PC → PLC | `rga/noresponse` | `1` = the command has no response |
 | PLC → PC | `rga/response` | Raw response payload from the RGA |
 | PLC → PC | `monitor/pv` | Valve states (JSON) |
-| PLC → PC | `monitor/sensor` | Pressure and flow readings (JSON) |
+| PLC → PC | `monitor/pt` | Pressure readings (JSON) |
+| PLC → PC | `monitor/mfc` | Mass flow controller setpoint and measurement (JSON) |
 | PLC → PC | `monitor/bptp` | Booster and turbo pump readings (JSON) |
 
 ### Environment variables for `rga_control`
@@ -204,10 +205,13 @@ The `sc_recorder` service subscribes to the same `monitor/*` topics as `monitor_
 | Topic | Table | Saved |
 |---|---|---|
 | `monitor/pv` | `valve_states` | Only when any valve changes, and once each time `sc_recorder` starts |
-| `monitor/sensor` | `sensor_readings` | Every message (1 Hz) |
+| `monitor/pt` | `pt_readings` | Every message (1 Hz) |
+| `monitor/mfc` | `mfc_readings` | Every message (1 Hz) |
 | `monitor/bptp` | `pump_readings` | Every message (1 Hz) |
 
-Rows of `sensor_readings` and `pump_readings` older than about 6 months are downsampled to one row per 10 s (10% of the rate); the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model and to the existing table (`ALTER TABLE ... ADD COLUMN`); `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`).
+`sc_recorder` creates missing tables when it starts and never changes existing ones.
+
+Rows of `pt_readings`, `mfc_readings` and `pump_readings` older than about 6 months are downsampled to one row per 10 s (10% of the rate); the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model and to the existing table (`ALTER TABLE ... ADD COLUMN`); `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`).
 
 `mysql/init/01-slow-control.sql` creates the `slow_control` database only when the MySQL volume is initialized. For a volume created before, run it once:
 

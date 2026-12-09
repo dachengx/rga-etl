@@ -578,42 +578,27 @@
           // Timestamp prevents the browser from returning cached JSON.
           const cacheBuster = Date.now();
 
-          const [pvResponse, sensorResponse, bptpResponse] = await Promise.all([
-            fetch(`pv_status.json?t=${cacheBuster}`, {
-              cache: "no-store",
-            }),
-            fetch(`sensor_status.json?t=${cacheBuster}`, {
-              cache: "no-store",
-            }),
-            fetch(`bptp_status.json?t=${cacheBuster}`, {
-              cache: "no-store",
-            }),
-          ]);
+          const files = ["pv", "pt", "mfc", "bptp"];
 
-          if (!pvResponse.ok) {
-            throw new Error(`pv_status.json: HTTP ${pvResponse.status}`);
+          const responses = await Promise.all(
+            files.map((name) =>
+              fetch(`${name}_status.json?t=${cacheBuster}`, {
+                cache: "no-store",
+              }),
+            ),
+          );
+
+          // Combine the dictionaries.
+          const combined = {};
+          for (const [i, response] of responses.entries()) {
+            const name = files[i];
+            if (!response.ok) {
+              throw new Error(`${name}_status.json: HTTP ${response.status}`);
+            }
+            Object.assign(combined, await response.json());
           }
 
-          if (!sensorResponse.ok) {
-            throw new Error(
-              `sensor_status.json: HTTP ${sensorResponse.status}`,
-            );
-          }
-
-          if (!bptpResponse.ok) {
-            throw new Error(`bptp_status.json: HTTP ${bptpResponse.status}`);
-          }
-
-          const pvData = await pvResponse.json();
-          const sensorData = await sensorResponse.json();
-          const bptpData = await bptpResponse.json();
-
-          // Combine the three dictionaries.
-          updateDisplay({
-            ...pvData,
-            ...sensorData,
-            ...bptpData,
-          });
+          updateDisplay(combined);
 
           statusText.textContent =
             "Last update: " + new Date().toLocaleTimeString();

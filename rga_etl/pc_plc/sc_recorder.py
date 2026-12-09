@@ -1,8 +1,9 @@
 """Subscribe to the PLC status topics and save them to the slow control database.
 
-Every message of the analog topics (sensors and pumps) is saved, while the valve states are saved
-only when any valve changes, and once each time the recorder starts. Rows are queued and inserted in
-batches; while the database is unreachable they are kept (up to SC_MAX_PENDING rows) and retried.
+Every message of the analog topics (pressures, mass flow controller and pumps) is saved, while the
+valve states are saved only when any valve changes, and once each time the recorder starts. Rows are
+queued and inserted in batches; while the database is unreachable they are kept (up to
+SC_MAX_PENDING rows) and retried.
 
 Rows of the analog tables older than SC_DOWNSAMPLE_AFTER_DAYS are thinned to one row per
 SC_DOWNSAMPLE_INTERVAL seconds. Valve states are never downsampled.
@@ -23,13 +24,14 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from rga_etl.databases.slow_control import (
     DownsampleProgress,
+    MFCReading,
+    PTReading,
     PumpReading,
-    SensorReading,
     ValveState,
     tag_columns,
 )
 from rga_etl.databases.utils import init_slow_control_engine
-from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_SENSOR, MONITOR_BPTP
+from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_PT, MONITOR_MFC, MONITOR_BPTP
 
 # -------------------------
 # Config
@@ -45,11 +47,12 @@ DOWNSAMPLE_CHECK_INTERVAL = 3600  # seconds between checks for rows to downsampl
 # Topic published by the PLC -> table of the slow control database
 TOPIC_TABLES = {
     MONITOR_PV: ValveState,
-    MONITOR_SENSOR: SensorReading,
+    MONITOR_PT: PTReading,
+    MONITOR_MFC: MFCReading,
     MONITOR_BPTP: PumpReading,
 }
 # Only the analog readings are downsampled; every valve change is kept
-DOWNSAMPLED_TABLES = (SensorReading, PumpReading)
+DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading)
 
 EPOCH = dt.datetime(1970, 1, 1)
 DELETE_BATCH = 1000

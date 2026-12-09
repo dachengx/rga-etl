@@ -64,7 +64,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM sensor_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
@@ -128,7 +128,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM sensor_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
@@ -192,7 +192,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, MFCFMsrSLPM AS \"MFC\"\nFROM sensor_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, MFCFMsrSLPM AS \"MFC\"\nFROM mfc_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
@@ -407,7 +407,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(PT2001Tor) AS \"PT2001\"\nFROM sensor_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(PT2001Tor) AS \"PT2001\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
           "refId": "A"
         }
       ],
@@ -494,7 +494,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(PT2104Tor) AS \"PT2104\"\nFROM sensor_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(PT2104Tor) AS \"PT2104\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
           "refId": "A"
         }
       ],
@@ -607,7 +607,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(MFCFMsrSLPM) AS \"Measured\",\n  AVG(MFCFSetSLPM) AS \"Setpoint\"\nFROM sensor_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(MFCFMsrSLPM) AS \"Measured\",\n  AVG(MFCFSetSLPM) AS \"Setpoint\"\nFROM mfc_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
           "refId": "A"
         }
       ],
