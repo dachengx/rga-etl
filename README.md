@@ -211,6 +211,8 @@ The `sc_recorder` service subscribes to the same `monitor/*` topics as `monitor_
 
 `sc_recorder` creates missing tables when it starts and never changes existing ones.
 
+When the PLC fails to read a device it publishes an unphysical value instead: -1 for the MKS pressures (`PT2003Tor`, `PT2104Tor`), the MFC measured flow (`MFCFMsrSLPM`) and the pump speeds and drive currents, and -300 for the pump motor temperatures. These values are saved as they are, like any other value, so exclude them when analysing the data. `sc_recorder` logs one line when a tag starts failing and one when it is read again (`docker logs -t sc_recorder` adds the times); the list is `IO_ERROR_VALUES` in `rga_etl/pc_plc/sc_recorder.py`.
+
 Rows of `pt_readings`, `mfc_readings` and `pump_readings` older than about 10 years are downsampled to one row per 10 s; the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model and to the existing table (`ALTER TABLE ... ADD COLUMN`); `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`).
 
 `mysql/init/01-slow-control.sql` creates the `slow_control` database only when the MySQL volume is initialized. For a volume created before, run it once:

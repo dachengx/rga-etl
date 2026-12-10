@@ -5,6 +5,9 @@ valve states are saved only when any valve changes, and once each time the recor
 queued and inserted in batches; while the database is unreachable they are kept (up to
 SC_MAX_PENDING rows) and retried.
 
+When the PLC fails to read a device it publishes an unphysical value (IO_ERROR_VALUES), which is
+saved as is; the start and end of each such run of errors is logged.
+
 Rows of the analog tables older than SC_DOWNSAMPLE_AFTER_DAYS are thinned to one row per
 SC_DOWNSAMPLE_INTERVAL seconds. Valve states are never downsampled.
 
@@ -54,6 +57,17 @@ TOPIC_TABLES = {
 # Only the analog readings are downsampled; every valve change is kept
 DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading)
 
+# Unphysical value the PLC publishes for a tag when it fails to read it from the device. It is
+# saved as is, like any other value; the recorder only logs when a tag starts and stops failing.
+IO_ERROR_VALUES = {
+    "PT2003Tor": -1,
+    "PT2104Tor": -1,
+    "MFCFMsrSLPM": -1,
+    **{f"TP{n}ActSpd": -1 for n in (2001, 2102)},
+    **{f"{p}{n}DrvCrt": -1 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},
+    **{f"{p}{n}TmpMtr": -300 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},
+}
+
 EPOCH = dt.datetime(1970, 1, 1)
 DELETE_BATCH = 1000
 
@@ -88,11 +102,26 @@ class SlowControlRecorder:
         self.lock = threading.Lock()
         self.last_valves = None
         self.warned: set = set()
+        # Tag -> time of the first message of its current run of IO errors
+        self.io_errors: dict = {}
 
     def warn_once(self, key, message):
         if key not in self.warned:
             self.warned.add(key)
             print(message)
+
+    def track_io_error(self, name, value, received_at):
+        """Log when the PLC starts and stops publishing the IO error value of a tag."""
+        error_value = IO_ERROR_VALUES.get(name)
+        if error_value is None or value is None:
+            return
+        since = self.io_errors.get(name)
+        if value == error_value and since is None:
+            self.io_errors[name] = received_at
+            print(f"IO error: the PLC failed to read {name} (published {error_value})")
+        elif value != error_value and since is not None:
+            del self.io_errors[name]
+            print(f"IO error cleared: {name} is read again after {received_at - since}")
 
     def handle_message(self, topic, payload, received_at):
         """Queue the row of a message, unless it holds valve states that did not change."""
@@ -117,6 +146,7 @@ class SlowControlRecorder:
                 self.warn_once((topic, column.name), f"Tag {column.name} is missing on {topic}")
             elif value is None and raw is not None:
                 self.warn_once((topic, column.name), f"Tag {column.name} on {topic} is {raw!r}")
+            self.track_io_error(column.name, value, received_at)
             row[column.name] = value
 
         if model is ValveState:
