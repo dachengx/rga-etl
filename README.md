@@ -205,13 +205,13 @@ The `sc_recorder` service subscribes to the same `monitor/*` topics as `monitor_
 | Topic | Table | Saved |
 |---|---|---|
 | `monitor/pv` | `valve_states` | Only when any valve changes, and once each time `sc_recorder` starts |
-| `monitor/pt` | `pt_readings` | Every message (1 Hz) |
-| `monitor/mfc` | `mfc_readings` | Every message (1 Hz) |
-| `monitor/bptp` | `pump_readings` | Every message (1 Hz) |
+| `monitor/pt` | `pt_readings` | Every message |
+| `monitor/mfc` | `mfc_readings` | Every message |
+| `monitor/bptp` | `pump_readings` | Every message |
 
 `sc_recorder` creates missing tables when it starts and never changes existing ones.
 
-Rows of `pt_readings`, `mfc_readings` and `pump_readings` older than about 6 months are downsampled to one row per 10 s (10% of the rate); the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model and to the existing table (`ALTER TABLE ... ADD COLUMN`); `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`).
+Rows of `pt_readings`, `mfc_readings` and `pump_readings` older than about 10 years are downsampled to one row per 10 s; the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model and to the existing table (`ALTER TABLE ... ADD COLUMN`); `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`).
 
 `mysql/init/01-slow-control.sql` creates the `slow_control` database only when the MySQL volume is initialized. For a volume created before, run it once:
 
@@ -219,7 +219,7 @@ Rows of `pt_readings`, `mfc_readings` and `pump_readings` older than about 6 mon
 Get-Content mysql\init\01-slow-control.sql | docker exec -i mysql mysql -uroot -prga_user
 ```
 
-Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for this database, and the dashboard `Slow Control` in the folder of the same name ([http://localhost:3000/d/slow-control](http://localhost:3000/d/slow-control)). It shows the latest PT2001 and PT2104 pressures, MFC flow and TP2001/TP2102 motor temperatures (blank if nothing was saved in the last minute), and their history: pressures on log scales, the MFC setpoint dashed under the measured flow, each point averaged over the panel's time resolution. Dashboards in `grafana/provisioning/dashboards/slow_control` are loaded into that folder, and those in `grafana/provisioning/dashboards/rga` into the `RGA` folder. Each provider must read its own subfolder: Grafana also reads subfolders, so a dashboard seen by two providers is loaded twice and stops updating. Grafana reads the dashboard files only when it starts, so run `docker restart grafana` after editing them.
+Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for this database, and the dashboard `Slow Control` in the folder of the same name ([http://localhost:3000/d/slow-control](http://localhost:3000/d/slow-control)). It shows the latest PT2001 and PT2104 pressures, MFC flow and TP2001/TP2102 motor temperatures (blank if nothing was saved in the last minute), and their history: PT2001 on a linear and PT2104 on a log scale, the MFC setpoint dashed under the measured flow, every stored reading plotted without averaging. Dashboards in `grafana/provisioning/dashboards/slow_control` are loaded into that folder, and those in `grafana/provisioning/dashboards/rga` into the `RGA` folder. Each provider must read its own subfolder: Grafana also reads subfolders, so a dashboard seen by two providers is loaded twice and stops updating. Grafana reads the dashboard files only when it starts, so run `docker restart grafana` after editing them.
 
 ### Environment variables for `sc_recorder`
 
@@ -231,7 +231,7 @@ Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for t
 | `MYSQL_SC_DB` | `slow_control` | MySQL database of the slow control status |
 | `SC_FLUSH_INTERVAL` | `5` | Seconds between inserts into the database |
 | `SC_MAX_PENDING` | `10800` | Rows kept while the database is unreachable; the oldest are dropped beyond it |
-| `SC_DOWNSAMPLE_AFTER_DAYS` | `182` | Age in days after which the analog readings are downsampled |
+| `SC_DOWNSAMPLE_AFTER_DAYS` | `3650` | Age in days after which the analog readings are downsampled |
 | `SC_DOWNSAMPLE_INTERVAL` | `10` | Seconds per row kept by the downsampling |
 
 ## Database backup and restore

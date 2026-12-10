@@ -40,7 +40,7 @@ MQTT_BROKER = os.getenv("MQTT_BROKER", "mosquitto")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 FLUSH_INTERVAL = float(os.getenv("SC_FLUSH_INTERVAL", "5"))  # seconds between inserts
 MAX_PENDING = int(os.getenv("SC_MAX_PENDING", "10800"))  # rows kept while the database is down
-DOWNSAMPLE_AFTER_DAYS = float(os.getenv("SC_DOWNSAMPLE_AFTER_DAYS", "182"))
+DOWNSAMPLE_AFTER_DAYS = float(os.getenv("SC_DOWNSAMPLE_AFTER_DAYS", "3650"))
 DOWNSAMPLE_INTERVAL = float(os.getenv("SC_DOWNSAMPLE_INTERVAL", "10"))  # seconds per kept row
 DOWNSAMPLE_CHECK_INTERVAL = 3600  # seconds between checks for rows to downsample
 

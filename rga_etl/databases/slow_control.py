@@ -75,11 +75,11 @@ class PumpReading(Base):
     id = Column(Integer, primary_key=True)
     time = Column(Timestamp, nullable=False, index=True)
 
-    BP2001DrvCrt = Column(Float)  # drive current
-    BP2001TmpMtr = Column(Float)  # motor temperature
+    BP2001DrvCrt = Column(Float)  # drive current, A
+    BP2001TmpMtr = Column(Float)  # motor temperature, whole °C
     BP2102DrvCrt = Column(Float)
     BP2102TmpMtr = Column(Float)
-    TP2001ActSpd = Column(Float)  # actual speed
+    TP2001ActSpd = Column(Float)  # actual rotation speed, Hz
     TP2001DrvCrt = Column(Float)
     TP2001TmpMtr = Column(Float)
     TP2102ActSpd = Column(Float)

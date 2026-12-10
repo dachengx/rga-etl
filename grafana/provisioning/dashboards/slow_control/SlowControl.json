@@ -351,8 +351,7 @@
             "lineWidth": 2,
             "pointSize": 8,
             "scaleDistribution": {
-              "type": "log",
-              "log": 10
+              "type": "linear"
             },
             "showPoints": "never",
             "spanNulls": false,
@@ -407,7 +406,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(PT2001Tor) AS \"PT2001\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         }
       ],
@@ -494,7 +493,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(PT2104Tor) AS \"PT2104\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         }
       ],
@@ -607,7 +606,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(MFCFMsrSLPM) AS \"Measured\",\n  AVG(MFCFSetSLPM) AS \"Setpoint\"\nFROM mfc_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT time, MFCFMsrSLPM AS \"Measured\", MFCFSetSLPM AS \"Setpoint\"\nFROM mfc_readings\nWHERE $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         }
       ],
@@ -724,7 +723,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT\n  $__timeGroupAlias(time, $__interval),\n  AVG(TP2001TmpMtr) AS \"TP2001\",\n  AVG(TP2102TmpMtr) AS \"TP2102\"\nFROM pump_readings\nWHERE $__timeFilter(time)\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         }
       ],
