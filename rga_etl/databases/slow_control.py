@@ -3,7 +3,8 @@
 Each MQTT topic published by the PLC for the monitor has its own table, with one row per stored
 message and one column per PLC tag. The columns are named exactly as the keys of the JSON payload,
 so a new tag in the PLC needs a new column here. ensure_schema adds it to the existing table; rows
-saved before then hold NULL in it.
+saved before then hold NULL in it. A column renamed in the PLC is renamed in the existing table by
+ensure_schema too, if it is listed in RENAMED_COLUMNS.
 
 All times are in UTC, taken when the recorder received the message, because the payloads carry no
 timestamp.
@@ -53,10 +54,11 @@ class PTReading(Base):
     id = Column(Integer, primary_key=True)
     time = Column(Timestamp, nullable=False, index=True)
 
-    PT2001Tor = Column(Float)  # Torr
-    PT2002Bar = Column(Float)  # bar
-    PT2003Tor = Column(Float)  # Torr
-    PT2104Tor = Column(Float)  # Torr
+    PT2001Torr = Column(Float)  # Torr
+    PT2002bar = Column(Float)  # bar
+    PT2003Torr = Column(Float)  # Torr
+    PT2104Torr = Column(Float)  # Torr
+    PT2105bar = Column(Float)  # bar
 
 
 class MFCReading(Base):
@@ -107,18 +109,55 @@ class DownsampleProgress(Base):
     downsampled_until = Column(Timestamp, nullable=False)
 
 
+# Table -> old column name -> new column name. The pressures were first published as PT2001Tor,
+# PT2002Bar etc.; the values and their units are unchanged.
+RENAMED_COLUMNS = {
+    "pt_readings": {
+        "PT2001Tor": "PT2001Torr",
+        "PT2002Bar": "PT2002bar",
+        "PT2003Tor": "PT2003Torr",
+        "PT2104Tor": "PT2104Torr",
+        "PT2105Bar": "PT2105bar",
+    },
+}
+
+
 def tag_columns(model):
     """Return the columns of a reading table that hold PLC tags."""
     return [c for c in model.__table__.columns if c.name not in ("id", "time")]
 
 
-def ensure_schema(engine):
-    """Create the missing tables, and add the columns missing from the existing tables.
+def rename_columns(engine):
+    """Rename the columns of RENAMED_COLUMNS that still have their old name."""
+    preparer = engine.dialect.identifier_preparer
+    with engine.begin() as conn:
+        inspector = inspect(conn)
+        for table_name, renames in RENAMED_COLUMNS.items():
+            existing = {c["name"] for c in inspector.get_columns(table_name)}
+            for old, new in renames.items():
+                if old not in existing:
+                    continue
+                if new in existing:
+                    print(f"Not renaming {old} of {table_name}: {new} exists too")
+                    continue
+                conn.execute(
+                    text(
+                        f"ALTER TABLE {preparer.quote(table_name)} "
+                        f"RENAME COLUMN {preparer.quote(old)} TO {preparer.quote(new)}"
+                    )
+                )
+                print(f"Renamed column {old} of {table_name} to {new}")
 
-    Only columns are added: a column removed or changed here is left as it is in the database.
+
+def ensure_schema(engine):
+    """Create the missing tables, rename the columns of RENAMED_COLUMNS, and add missing columns.
+
+    Only columns are added or renamed: a column removed or changed otherwise is left as it is in
+    the database.
 
     """
     Base.metadata.create_all(engine)
+    rename_columns(engine)
     preparer = engine.dialect.identifier_preparer
     with engine.begin() as conn:
         inspector = inspect(conn)

@@ -12,7 +12,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "Latest PT2001Tor",
+      "description": "Latest PT2001Torr",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -36,7 +36,7 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
+        "w": 4,
         "x": 0,
         "y": 0
       },
@@ -64,7 +64,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, PT2001Torr AS \"PT2001\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
@@ -76,7 +76,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "Latest PT2104Tor",
+      "description": "Latest PT2104Torr",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -100,8 +100,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 5,
+        "w": 4,
+        "x": 4,
         "y": 0
       },
       "id": 2,
@@ -128,11 +128,75 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, PT2104Torr AS \"PT2104\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
       "title": "PT2104",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "Latest PT2105bar × 1000, in mbar",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [],
+          "noValue": "No data in the last minute",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "suffix: mbar"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time, PT2105bar * 1000 AS \"PT2105\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "title": "PT2105",
       "type": "stat"
     },
     {
@@ -164,8 +228,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 10,
+        "w": 4,
+        "x": 12,
         "y": 0
       },
       "id": 3,
@@ -204,7 +268,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "Latest TP2001TmpMtr",
+      "description": "Latest TP2001TmpMtr and TP2102TmpMtr",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -228,8 +292,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 15,
+        "w": 4,
+        "x": 16,
         "y": 0
       },
       "id": 4,
@@ -244,7 +308,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "value",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "targets": [
@@ -256,11 +320,11 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\"\nFROM pump_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
-      "title": "TP2001 motor temp",
+      "title": "TP motor temp",
       "type": "stat"
     },
     {
@@ -268,7 +332,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "Latest TP2102TmpMtr",
+      "description": "Latest TE2001C",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -296,7 +360,7 @@
         "x": 20,
         "y": 0
       },
-      "id": 5,
+      "id": 11,
       "options": {
         "colorMode": "none",
         "graphMode": "none",
@@ -320,11 +384,11 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
-      "title": "TP2102 motor temp",
+      "title": "TE2001",
       "type": "stat"
     },
     {
@@ -332,7 +396,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "PT2001Tor, log scale",
+      "description": "PT2001Torr",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -395,7 +459,7 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 4
       },
@@ -422,7 +486,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE '${pt2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, PT2001Torr AS \"PT2001\"\nFROM pt_readings\nWHERE '${pt2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         },
         {
@@ -433,7 +497,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE '${pt2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, PT2001Torr AS \"PT2001\"\nFROM pt_readings\nWHERE '${pt2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A_log"
         }
       ],
@@ -445,7 +509,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "PT2104Tor, log scale",
+      "description": "PT2104Torr",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -508,8 +572,8 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 8,
         "y": 4
       },
       "id": 7,
@@ -535,7 +599,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, PT2104Torr AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         },
         {
@@ -546,11 +610,124 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, PT2104Torr AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A_log"
         }
       ],
       "title": "PT2104 pressure",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "PT2105bar × 1000, in mbar",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "mbar",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 8,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#338ced",
+                "value": null
+              }
+            ]
+          },
+          "unit": "sci"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, PT2105bar * 1000 AS \"PT2105\"\nFROM pt_readings\nWHERE '${pt2105_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, PT2105bar * 1000 AS \"PT2105\"\nFROM pt_readings\nWHERE '${pt2105_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
+        }
+      ],
+      "title": "PT2105 pressure",
       "type": "timeseries"
     },
     {
@@ -647,7 +824,7 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 13
       },
@@ -697,7 +874,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "TP2001TmpMtr, TP2102TmpMtr and TE2001C",
+      "description": "TP2001TmpMtr and TP2102TmpMtr",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -773,38 +950,8 @@
           },
           {
             "matcher": {
-              "id": "byName",
-              "options": "TE2001"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#00a888"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
               "id": "byFrameRefID",
-              "options": "pump_log"
-            },
-            "properties": [
-              {
-                "id": "custom.scaleDistribution",
-                "value": {
-                  "type": "log",
-                  "log": 10
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "te_log"
+              "options": "A_log"
             },
             "properties": [
               {
@@ -820,8 +967,8 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 8,
         "y": 13
       },
       "id": 9,
@@ -847,8 +994,8 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE '${temperature_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
-          "refId": "pump"
+          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE '${tp_temperature_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A"
         },
         {
           "datasource": {
@@ -858,33 +1005,124 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE '${temperature_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
-          "refId": "pump_log"
-        },
-        {
-          "datasource": {
-            "type": "mysql",
-            "uid": "slow_control"
-          },
-          "editorMode": "code",
-          "format": "time_series",
-          "rawQuery": true,
-          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${temperature_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
-          "refId": "te"
-        },
-        {
-          "datasource": {
-            "type": "mysql",
-            "uid": "slow_control"
-          },
-          "editorMode": "code",
-          "format": "time_series",
-          "rawQuery": true,
-          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${temperature_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
-          "refId": "te_log"
+          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE '${tp_temperature_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
         }
       ],
-      "title": "Temperature",
+      "title": "TP motor temperature",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "TE2001C",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 8,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#338ced",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 13
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${te2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${te2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
+        }
+      ],
+      "title": "TE2001 temperature",
       "type": "timeseries"
     }
   ],
@@ -950,6 +1188,33 @@
       },
       {
         "type": "custom",
+        "name": "pt2105_scale",
+        "label": "PT2105 axis",
+        "description": "Y-axis scale of the PT2105 pressure plot",
+        "query": "linear,log",
+        "current": {
+          "text": "log",
+          "value": "log"
+        },
+        "options": [
+          {
+            "selected": false,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": true,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
         "name": "mfc_scale",
         "label": "MFC axis",
         "description": "Y-axis scale of the MFC flow plot",
@@ -977,9 +1242,36 @@
       },
       {
         "type": "custom",
-        "name": "temperature_scale",
-        "label": "Temperature axis",
-        "description": "Y-axis scale of the Temperature plot",
+        "name": "tp_temperature_scale",
+        "label": "TP temperature axis",
+        "description": "Y-axis scale of the TP motor temperature plot",
+        "query": "linear,log",
+        "current": {
+          "text": "linear",
+          "value": "linear"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": false,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "te2001_scale",
+        "label": "TE2001 axis",
+        "description": "Y-axis scale of the TE2001 temperature plot",
         "query": "linear,log",
         "current": {
           "text": "linear",

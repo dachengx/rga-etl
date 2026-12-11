@@ -62,8 +62,8 @@ DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading, TEReading)
 # Unphysical value the PLC publishes for a tag when it fails to read it from the device. It is
 # saved as is, like any other value; the recorder only logs when a tag starts and stops failing.
 IO_ERROR_VALUES = {
-    "PT2003Tor": -1,
-    "PT2104Tor": -1,
+    "PT2003Torr": -1,
+    "PT2104Torr": -1,
     "MFCFMsrSLPM": -1,
     **{f"TP{n}ActSpd": -1 for n in (2001, 2102)},
     **{f"{p}{n}DrvCrt": -1 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},

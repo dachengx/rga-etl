@@ -8,7 +8,7 @@
 		<Pane-4 Type="0" DockingCX="360" DockingCY="286" Title="Data1\n\n" ID="6857" DockingHolder="8" LastHolder="8"/>
 		<Pane-5 Type="2" DockingCX="2048" Horiz="1" Panes="3" Pane-1="6" Pane-2="9" Pane-3="11"/>
 		<Pane-6 Type="2" DockingCX="399" DockingCY="200" Panes="2" Pane-1="7" Pane-2="8"/>
-		<Pane-7 Type="1" DockingCX="275" DockingCY="286" Panes="2" Selected="1" Pane-1="2" Pane-2="1"/>
+		<Pane-7 Type="1" DockingCX="275" DockingCY="286" Panes="2" Selected="2" Pane-1="2" Pane-2="1"/>
 		<Pane-8 Type="1" DockingCX="360" DockingCY="286" Panes="1" Selected="4" Pane-1="4"/>
 		<Pane-9 Type="2" DockingCX="1401" Panes="1" Pane-1="10"/>
 		<Pane-10 Type="4" DockingCY="718"/>
