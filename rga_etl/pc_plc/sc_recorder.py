@@ -1,9 +1,9 @@
 """Subscribe to the PLC status topics and save them to the slow control database.
 
-Every message of the analog topics (pressures, mass flow controller and pumps) is saved, while the
-valve states are saved only when any valve changes, and once each time the recorder starts. Rows are
-queued and inserted in batches; while the database is unreachable they are kept (up to
-SC_MAX_PENDING rows) and retried.
+Every message of the analog topics (pressures, mass flow controller, pumps and temperatures) is
+saved, while the valve states are saved only when any valve changes, and once each time the recorder
+starts. Rows are queued and inserted in batches; while the database is unreachable they are kept (up
+to SC_MAX_PENDING rows) and retried.
 
 When the PLC fails to read a device it publishes an unphysical value (IO_ERROR_VALUES), which is
 saved as is; the start and end of each such run of errors is logged.
@@ -30,11 +30,12 @@ from rga_etl.databases.slow_control import (
     MFCReading,
     PTReading,
     PumpReading,
+    TEReading,
     ValveState,
     tag_columns,
 )
 from rga_etl.databases.utils import init_slow_control_engine
-from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_PT, MONITOR_MFC, MONITOR_BPTP
+from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_PT, MONITOR_MFC, MONITOR_BPTP, MONITOR_TE
 
 # -------------------------
 # Config
@@ -53,9 +54,10 @@ TOPIC_TABLES = {
     MONITOR_PT: PTReading,
     MONITOR_MFC: MFCReading,
     MONITOR_BPTP: PumpReading,
+    MONITOR_TE: TEReading,
 }
 # Only the analog readings are downsampled; every valve change is kept
-DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading)
+DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading, TEReading)
 
 # Unphysical value the PLC publishes for a tag when it fails to read it from the device. It is
 # saved as is, like any other value; the recorder only logs when a tag starts and stops failing.

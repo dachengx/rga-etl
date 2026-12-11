@@ -5,7 +5,7 @@ import json
 
 import paho.mqtt.client as mqtt
 
-from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_PT, MONITOR_MFC, MONITOR_BPTP
+from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_PT, MONITOR_MFC, MONITOR_BPTP, MONITOR_TE
 
 # -------------------------
 # Config
@@ -20,6 +20,7 @@ TOPIC_FILES = {
     MONITOR_PT: "pt_status.json",
     MONITOR_MFC: "mfc_status.json",
     MONITOR_BPTP: "bptp_status.json",
+    MONITOR_TE: "te_status.json",
 }
 
 # Status storage

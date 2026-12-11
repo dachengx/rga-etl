@@ -375,7 +375,23 @@
           },
           "unit": "suffix: Torr"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 9,
@@ -406,8 +422,19 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE '${pt2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, PT2001Tor AS \"PT2001\"\nFROM pt_readings\nWHERE '${pt2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
         }
       ],
       "title": "PT2001 pressure",
@@ -437,8 +464,7 @@
             "lineWidth": 2,
             "pointSize": 8,
             "scaleDistribution": {
-              "type": "log",
-              "log": 10
+              "type": "linear"
             },
             "showPoints": "never",
             "spanNulls": false,
@@ -462,7 +488,23 @@
           },
           "unit": "sci"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 9,
@@ -493,8 +535,19 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, PT2104Tor AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
         }
       ],
       "title": "PT2104 pressure",
@@ -574,6 +627,21 @@
                 "value": 1
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
           }
         ]
       },
@@ -606,8 +674,19 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, MFCFMsrSLPM AS \"Measured\", MFCFSetSLPM AS \"Setpoint\"\nFROM mfc_readings\nWHERE $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, MFCFMsrSLPM AS \"Measured\", MFCFSetSLPM AS \"Setpoint\"\nFROM mfc_readings\nWHERE '${mfc_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, MFCFMsrSLPM AS \"Measured\", MFCFSetSLPM AS \"Setpoint\"\nFROM mfc_readings\nWHERE '${mfc_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
         }
       ],
       "title": "MFC flow",
@@ -618,7 +697,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "TP2001TmpMtr and TP2102TmpMtr",
+      "description": "TP2001TmpMtr, TP2102TmpMtr and TE2001C",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -691,6 +770,51 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TE2001"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "pump_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "te_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
           }
         ]
       },
@@ -723,11 +847,44 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE $__timeFilter(time)\nORDER BY time",
-          "refId": "A"
+          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE '${temperature_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "pump"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, TP2001TmpMtr AS \"TP2001\", TP2102TmpMtr AS \"TP2102\"\nFROM pump_readings\nWHERE '${temperature_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "pump_log"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${temperature_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "te"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${temperature_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "te_log"
         }
       ],
-      "title": "Turbo pump motor temperature",
+      "title": "Temperature",
       "type": "timeseries"
     }
   ],
@@ -736,7 +893,116 @@
   "schemaVersion": 42,
   "tags": ["slow control"],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "type": "custom",
+        "name": "pt2001_scale",
+        "label": "PT2001 axis",
+        "description": "Y-axis scale of the PT2001 pressure plot",
+        "query": "linear,log",
+        "current": {
+          "text": "linear",
+          "value": "linear"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": false,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "pt2104_scale",
+        "label": "PT2104 axis",
+        "description": "Y-axis scale of the PT2104 pressure plot",
+        "query": "linear,log",
+        "current": {
+          "text": "log",
+          "value": "log"
+        },
+        "options": [
+          {
+            "selected": false,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": true,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "mfc_scale",
+        "label": "MFC axis",
+        "description": "Y-axis scale of the MFC flow plot",
+        "query": "linear,log",
+        "current": {
+          "text": "linear",
+          "value": "linear"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": false,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "temperature_scale",
+        "label": "Temperature axis",
+        "description": "Y-axis scale of the Temperature plot",
+        "query": "linear,log",
+        "current": {
+          "text": "linear",
+          "value": "linear"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": false,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      }
+    ]
   },
   "time": {
     "from": "now-6h",

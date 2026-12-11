@@ -2,16 +2,18 @@
 
 Each MQTT topic published by the PLC for the monitor has its own table, with one row per stored
 message and one column per PLC tag. The columns are named exactly as the keys of the JSON payload,
-so a new tag in the PLC needs a new column here (and an ALTER TABLE on an existing database).
+so a new tag in the PLC needs a new column here. ensure_schema adds it to the existing table; rows
+saved before then hold NULL in it.
 
 All times are in UTC, taken when the recorder received the message, because the payloads carry no
 timestamp.
 
 """
 
-from sqlalchemy import Column, Boolean, Integer, String, Float, DateTime
+from sqlalchemy import Column, Boolean, Integer, String, Float, DateTime, inspect, text
 from sqlalchemy.dialects import mysql
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.schema import CreateColumn
 
 # Millisecond precision in MySQL, plain DATETIME in other databases
 Timestamp = DateTime().with_variant(mysql.DATETIME(fsp=3), "mysql")
@@ -87,6 +89,16 @@ class PumpReading(Base):
     TP2102TmpMtr = Column(Float)
 
 
+class TEReading(Base):
+    """Temperature sensor readings from ``monitor/te``."""
+
+    __tablename__ = "te_readings"
+    id = Column(Integer, primary_key=True)
+    time = Column(Timestamp, nullable=False, index=True)
+
+    TE2001C = Column(Float)  # °C
+
+
 class DownsampleProgress(Base):
     """How far each table has been downsampled, so that old rows are thinned only once."""
 
@@ -101,5 +113,20 @@ def tag_columns(model):
 
 
 def ensure_schema(engine):
-    """Ensure that the database schema is created."""
+    """Create the missing tables, and add the columns missing from the existing tables.
+
+    Only columns are added: a column removed or changed here is left as it is in the database.
+
+    """
     Base.metadata.create_all(engine)
+    preparer = engine.dialect.identifier_preparer
+    with engine.begin() as conn:
+        inspector = inspect(conn)
+        for table in Base.metadata.sorted_tables:
+            existing = {c["name"] for c in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name in existing:
+                    continue
+                ddl = CreateColumn(column).compile(dialect=engine.dialect)
+                conn.execute(text(f"ALTER TABLE {preparer.format_table(table)} ADD COLUMN {ddl}"))
+                print(f"Added column {column.name} to {table.name}")

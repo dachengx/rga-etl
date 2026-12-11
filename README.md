@@ -40,7 +40,7 @@ docker run -it --rm --network rga-etl_default eclipse-mosquitto mosquitto_pub -h
 
 To connect to grafana, visit `http://localhost:3000/`. To connect to adminer, visit `http://localhost:8090/` with `"server"` set to `mysql`, e.g. [http://localhost:8090/?server=mysql&username=rga_user&db=rga](http://localhost:8090/?server=mysql&username=rga_user&db=rga) or `db=slow_control`.
 
-To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/pt`, `monitor/mfc` and `monitor/bptp` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
+To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/pt`, `monitor/mfc`, `monitor/bptp` and `monitor/te` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
 
 To check the log of `rga_control`, run `docker logs -f rga_control`. To rebuild `rga_control`, run `docker compose -f "$HOME\rga-etl\docker-compose.yml" --profile rga build --no-cache rga_control`.
 
@@ -183,6 +183,7 @@ All RGA topics are prefixed with `rga`. The `rga_control` service publishes the 
 | PLC → PC | `monitor/pt` | Pressure readings (JSON) |
 | PLC → PC | `monitor/mfc` | Mass flow controller setpoint and measurement (JSON) |
 | PLC → PC | `monitor/bptp` | Booster and turbo pump readings (JSON) |
+| PLC → PC | `monitor/te` | Temperature sensor readings, °C (JSON) |
 
 ### Environment variables for `rga_control`
 
@@ -208,12 +209,13 @@ The `sc_recorder` service subscribes to the same `monitor/*` topics as `monitor_
 | `monitor/pt` | `pt_readings` | Every message |
 | `monitor/mfc` | `mfc_readings` | Every message |
 | `monitor/bptp` | `pump_readings` | Every message |
+| `monitor/te` | `te_readings` | Every message |
 
 `sc_recorder` creates missing tables when it starts and never changes existing ones.
 
 When the PLC fails to read a device it publishes an unphysical value instead: -1 for the MKS pressures (`PT2003Tor`, `PT2104Tor`), the MFC measured flow (`MFCFMsrSLPM`) and the pump speeds and drive currents, and -300 for the pump motor temperatures. These values are saved as they are, like any other value, so exclude them when analysing the data. `sc_recorder` logs one line when a tag starts failing and one when it is read again (`docker logs -t sc_recorder` adds the times); the list is `IO_ERROR_VALUES` in `rga_etl/pc_plc/sc_recorder.py`.
 
-Rows of `pt_readings`, `mfc_readings` and `pump_readings` older than about 10 years are downsampled to one row per 10 s; the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model and to the existing table (`ALTER TABLE ... ADD COLUMN`); `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`).
+Rows of `pt_readings`, `mfc_readings`, `pump_readings` and `te_readings` older than about 10 years are downsampled to one row per 10 s; the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model; `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`). When it starts, `sc_recorder` adds the columns missing from the existing tables, and the rows saved before hold NULL in them, which Grafana leaves blank. Columns are never removed or changed this way.
 
 `mysql/init/01-slow-control.sql` creates the `slow_control` database only when the MySQL volume is initialized. For a volume created before, run it once:
 
@@ -221,7 +223,7 @@ Rows of `pt_readings`, `mfc_readings` and `pump_readings` older than about 10 ye
 Get-Content mysql\init\01-slow-control.sql | docker exec -i mysql mysql -uroot -prga_user
 ```
 
-Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for this database, and the dashboard `Slow Control` in the folder of the same name ([http://localhost:3000/d/slow-control](http://localhost:3000/d/slow-control)). It shows the latest PT2001 and PT2104 pressures, MFC flow and TP2001/TP2102 motor temperatures (blank if nothing was saved in the last minute), and their history: PT2001 on a linear and PT2104 on a log scale, the MFC setpoint dashed under the measured flow, every stored reading plotted without averaging. Dashboards in `grafana/provisioning/dashboards/slow_control` are loaded into that folder, and those in `grafana/provisioning/dashboards/rga` into the `RGA` folder. Each provider must read its own subfolder: Grafana also reads subfolders, so a dashboard seen by two providers is loaded twice and stops updating. Grafana reads the dashboard files only when it starts, so run `docker restart grafana` after editing them.
+Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for this database, and the dashboard `Slow Control` in the folder of the same name ([http://localhost:3000/d/slow-control](http://localhost:3000/d/slow-control)). It shows the latest PT2001 and PT2104 pressures, MFC flow and TP2001/TP2102 motor temperatures (blank if nothing was saved in the last minute), and their history: the MFC setpoint dashed under the measured flow, the TE2001 temperature with the motor temperatures, every stored reading plotted without averaging. The switches at the top set each plot's y-axis to linear or log (PT2104 starts on log, the others on linear); a log axis leaves out zero and negative values. Each plot runs its query twice, and only the copy whose condition matches the switch returns rows; the `*_log` copy is drawn on a log axis. Dashboards in `grafana/provisioning/dashboards/slow_control` are loaded into that folder, and those in `grafana/provisioning/dashboards/rga` into the `RGA` folder. Each provider must read its own subfolder: Grafana also reads subfolders, so a dashboard seen by two providers is loaded twice and stops updating. Grafana reads the dashboard files only when it starts, so run `docker restart grafana` after editing them.
 
 ### Environment variables for `sc_recorder`
 
