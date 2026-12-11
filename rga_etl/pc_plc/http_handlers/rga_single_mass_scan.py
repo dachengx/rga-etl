@@ -13,15 +13,13 @@ def handle_single_mass_scan(req, data, publish, subscribe):
     try:
         req._run_commands(INIT_COMMANDS, publish, subscribe)
         responses = req._run_commands(
-            [
-                {
-                    "command": f"MR{mass}\r",
-                    "nocommand": 0,
-                    "noresponse": 0,
-                    "length": 4,
-                    "timeout": DEFAULT_TIMEOUT,
-                }
-            ],
+            [{
+                "command": f"MR{mass}\r",
+                "nocommand": 0,
+                "noresponse": 0,
+                "length": 4,
+                "timeout": DEFAULT_TIMEOUT,
+            }],
             publish,
             subscribe,
         )

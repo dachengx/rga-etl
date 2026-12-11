@@ -58,12 +58,10 @@ def analog_scan(session):
     session.add(scan)
     session.flush()
 
-    session.bulk_save_objects(
-        [
-            AnalogScanPoint(scan_id=scan.id, amu=a, intensity=i)
-            for a, i in zip(analog_mass_axis, analog_spectrum)
-        ]
-    )
+    session.bulk_save_objects([
+        AnalogScanPoint(scan_id=scan.id, amu=a, intensity=i)
+        for a, i in zip(analog_mass_axis, analog_spectrum)
+    ])
     execution.end()
     try:
         session.commit()

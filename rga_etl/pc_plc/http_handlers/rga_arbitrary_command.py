@@ -15,15 +15,13 @@ def handle_arbitrary_command(req, data, publish, subscribe):
 
     try:
         responses = req._run_commands(
-            [
-                {
-                    "command": command,
-                    "nocommand": 0,
-                    "noresponse": noresponse,
-                    "length": length,
-                    "timeout": timeout,
-                }
-            ],
+            [{
+                "command": command,
+                "nocommand": 0,
+                "noresponse": noresponse,
+                "length": length,
+                "timeout": timeout,
+            }],
             publish,
             subscribe,
         )
