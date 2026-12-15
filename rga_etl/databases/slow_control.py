@@ -91,13 +91,55 @@ class PumpReading(Base):
 
 
 class TEReading(Base):
-    """Temperature sensor readings from ``monitor/te``."""
+    """Temperature sensor readings from ``monitor/te``.
+
+    TE2002 is the RTD channel of the PLC. Until 2026-12-15 the same channel was published as
+    TE2001C; that sensor was on the cold head, so its readings were moved to TE2001K in tc_readings.
+
+    """
 
     __tablename__ = "te_readings"
     id = Column(Integer, primary_key=True)
     time = Column(Timestamp, nullable=False, index=True)
 
-    TE2001C = Column(Float)  # °C
+    TE2002C = Column(Float)  # °C
+
+
+class TCReading(Base):
+    """Cryocooler (Lihan TC4382 with CT5544 controller) readings from ``monitor/tc``.
+
+    TE2001K is the cold head temperature. Rows before the cryocooler was read hold only TE2001K,
+    from the PT100 then read by the PLC (published as TE2001C, converted to K).
+
+    """
+
+    __tablename__ = "tc_readings"
+    id = Column(Integer, primary_key=True)
+    time = Column(Timestamp, nullable=False, index=True)
+
+    TE2001K = Column(Float)  # cold head temperature, K
+    TC2001TmpSetK = Column(Float)  # target temperature, K
+    TC2001VltSetV = Column(Float)  # set voltage, V
+    TC2001VltOutV = Column(Float)  # output voltage, V
+    TC2001CrtOutA = Column(Float)  # output current, A
+    TC2001PwrOutW = Column(Float)  # output power, W
+    TC2001VltBusV = Column(Float)  # bus voltage, V
+    TC2001TmpRejC = Column(Float)  # heat rejector temperature, °C
+    TC2001TmpMtrC = Column(Float)  # motor temperature, °C
+    TC2001TmpCtrlC = Column(Float)  # controller temperature, °C
+    TC2001TmpAmbC = Column(Float)  # ambient temperature, °C
+
+
+class TCStatus(Base):
+    """Cryocooler state from ``monitor/tcsts``, stored only when it changes."""
+
+    __tablename__ = "tc_status"
+    id = Column(Integer, primary_key=True)
+    time = Column(Timestamp, nullable=False, index=True)
+
+    TC2001Status = Column(Integer)  # bit 0 running, 1 fault, 2 stable, 3 power-off
+    TC2001Mode = Column(Integer)  # 0 power, 1 temperature control
+    TC2001ErrCode = Column(Integer)  # 32-bit fault bits, see the Modbus manual
 
 
 class DownsampleProgress(Base):

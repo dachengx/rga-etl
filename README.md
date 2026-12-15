@@ -10,6 +10,20 @@ There is a huge caveat about serial communication settings of the RGA-200. Altho
 
 The PLC used in this repo is [BRX Do-more PLC BX-DM1E-10ER3-D](https://www.automationdirect.com/adc/shopping/catalog/programmable_controllers/brx_plcs_(stackable_micro_brick)/plcs_-a-_cpus/bx-dm1e-10er3-d). Using [Do-more Designer](https://www.automationdirect.com/support/software-downloads?itemcode=Do-more%20Designer), the PLC can be restarted (set to `Program` then `Run` mode) if the PLC mode switch position is at `Terminal`.
 
+### Cryocooler commands
+
+The `TC` program of the PLC reads the cryocooler (Lihan CT5544 controller, Modbus RTU on `@SERIO_003_C`) every 2 s and, between two readings, runs at most one command. A command is requested by setting its bit, which the PLC clears when the command is done:
+
+| Bit | Command |
+|---|---|
+| `C30` `TC2001TnOffReq` | Stop the cryocooler (coil 32 off); runs first if several bits are set |
+| `C29` `TC2001TnOnReq` | Start the cryocooler (coil 32 on) |
+| `C31` `TC2001SetTmpReq` | Write the target temperature `R22` `TC2001TmpSetKCmd` (K) to holding register 2 |
+| `C32` `TC2001SetVltReq` | Write the set voltage `R23` `TC2001VltSetVCmd` (V) to holding register 3 |
+| `C33` `TC2001TglModeReq` | Switch between temperature and power control: read Config A (holding register 30), flip only bit 0 and write it back |
+
+Set `R22` or `R23` before its bit. The commands that write a holding register then save the holding registers in the controller (coil 64), so the values survive a power cycle. `C35` `ErrTC2001Cmd` is set when the last command failed and cleared when one succeeds. The new values show up in `monitor/tc` and `monitor/tcsts` at the next reading.
+
 ## Docker services
 
 All commands, unless emphasized, are running in PowerShell.
@@ -40,7 +54,7 @@ docker run -it --rm --network rga-etl_default eclipse-mosquitto mosquitto_pub -h
 
 To connect to grafana, visit `http://localhost:3000/`. To connect to adminer, visit `http://localhost:8090/` with `"server"` set to `mysql`, e.g. [http://localhost:8090/?server=mysql&username=rga_user&db=rga](http://localhost:8090/?server=mysql&username=rga_user&db=rga) or `db=slow_control`.
 
-To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/pt`, `monitor/mfc`, `monitor/bptp` and `monitor/te` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
+To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/pt`, `monitor/mfc`, `monitor/bptp`, `monitor/te`, `monitor/tc` and `monitor/tcsts` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves.
 
 To check the log of `rga_control`, run `docker logs -f rga_control`. To rebuild `rga_control`, run `docker compose -f "$HOME\rga-etl\docker-compose.yml" --profile rga build --no-cache rga_control`.
 
@@ -184,6 +198,8 @@ All RGA topics are prefixed with `rga`. The `rga_control` service publishes the 
 | PLC → PC | `monitor/mfc` | Mass flow controller setpoint and measurement (JSON) |
 | PLC → PC | `monitor/bptp` | Booster and turbo pump readings (JSON) |
 | PLC → PC | `monitor/te` | Temperature sensor readings, °C (JSON) |
+| PLC → PC | `monitor/tc` | Cryocooler readings, cold head temperature in K (JSON) |
+| PLC → PC | `monitor/tcsts` | Cryocooler status flags, control mode and error code (JSON) |
 
 ### Environment variables for `rga_control`
 
@@ -210,12 +226,16 @@ The `sc_recorder` service subscribes to the same `monitor/*` topics as `monitor_
 | `monitor/mfc` | `mfc_readings` | Every message |
 | `monitor/bptp` | `pump_readings` | Every message |
 | `monitor/te` | `te_readings` | Every message |
+| `monitor/tc` | `tc_readings` | Every message |
+| `monitor/tcsts` | `tc_status` | Only when it changes, and once each time `sc_recorder` starts |
 
 `sc_recorder` creates missing tables when it starts and never changes existing ones.
 
-When the PLC fails to read a device it publishes an unphysical value instead: -1 for the MKS pressures (`PT2003Torr`, `PT2104Torr`), the MFC measured flow (`MFCFMsrSLPM`) and the pump speeds and drive currents, and -300 for the pump motor temperatures. These values are saved as they are, like any other value, so exclude them when analysing the data. `sc_recorder` logs one line when a tag starts failing and one when it is read again (`docker logs -t sc_recorder` adds the times); the list is `IO_ERROR_VALUES` in `rga_etl/pc_plc/sc_recorder.py`.
+When the PLC fails to read a device it publishes an unphysical value instead: -1 for the MKS pressures (`PT2003Torr`, `PT2104Torr`), the MFC measured flow (`MFCFMsrSLPM`) and the pump speeds and drive currents, and -300 for the pump motor temperatures. For the cryocooler (`TC2001…`, `TE2001K`) it publishes -300 for the temperatures, -1 for the other real values and the error code, and 65535 for the status, mode (both in `tc_status`) and output power. These values are saved as they are, like any other value, so exclude them when analysing the data. `sc_recorder` logs one line when a tag starts failing and one when it is read again (`docker logs -t sc_recorder` adds the times); the list is `IO_ERROR_VALUES` in `rga_etl/pc_plc/sc_recorder.py`.
 
-Rows of `pt_readings`, `mfc_readings`, `pump_readings` and `te_readings` older than about 10 years are downsampled to one row per 10 s; the progress is kept in the `downsample_progress` table. `valve_states` is never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model; `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`). When it starts, `sc_recorder` adds the columns missing from the existing tables, and the rows saved before hold NULL in them, which Grafana leaves blank. Columns are never removed or changed.
+Rows of `pt_readings`, `mfc_readings`, `pump_readings`, `te_readings` and `tc_readings` older than about 10 years are downsampled to one row per 10 s; the progress is kept in the `downsample_progress` table. `valve_states` and `tc_status` are never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model; `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`). When it starts, `sc_recorder` adds the columns missing from the existing tables, and the rows saved before hold NULL in them, which Grafana leaves blank. Columns are never removed or changed.
+
+Until 2026-12-15 the PLC published its RTD channel (`RX9`) as `TE2001C`. That PT100 was on the cold head of the cryocooler, so its readings were moved to `TE2001K` of `tc_readings`, converted to K (the IO error value -999 °C became -300); in those rows the other columns are NULL. The channel is now `TE2002C` in `te_readings`. The move was done once by `python -m rga_etl.databases.move_te2001`, which can be run again: without the old column it only deletes empty `te_readings` rows.
 
 `mysql/init/01-slow-control.sql` creates the `slow_control` database only when the MySQL volume is initialized. For a volume created before, run it once:
 
@@ -223,7 +243,7 @@ Rows of `pt_readings`, `mfc_readings`, `pump_readings` and `te_readings` older t
 Get-Content mysql\init\01-slow-control.sql | docker exec -i mysql mysql -uroot -prga_user
 ```
 
-Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for this database, and the dashboard `Slow Control` in the folder of the same name ([http://localhost:3000/d/slow-control](http://localhost:3000/d/slow-control)). It shows six plots in two rows, PT2001, PT2104 and PT2105 pressures above the MFC flow, TP2001/TP2102 motor temperatures and TE2001 temperature, each under a tile with the latest value (blank if nothing was saved in the last minute). The MFC setpoint is dashed under the measured flow, and every stored reading is plotted without averaging. The switches at the top set each plot's y-axis to linear or log (PT2104 and PT2105 start on log, the others on linear); a log axis leaves out zero and negative values. Each plot runs its query twice, and only the copy whose condition matches the switch returns rows; the `*_log` copy is drawn on a log axis. Dashboards in `grafana/provisioning/dashboards/slow_control` are loaded into that folder, and those in `grafana/provisioning/dashboards/rga` into the `RGA` folder. Each provider must read its own subfolder: Grafana also reads subfolders, so a dashboard seen by two providers is loaded twice and stops updating. Grafana reads the dashboard files only when it starts, so run `docker restart grafana` after editing them.
+Grafana has a second data source `Slow Control MySQL` (uid `slow_control`) for this database, and the dashboard `Slow Control` in the folder of the same name ([http://localhost:3000/d/slow-control](http://localhost:3000/d/slow-control)). It shows nine plots in three rows: PT2001, PT2104 and PT2105 pressures; the MFC flow, TP2001/TP2102 motor temperatures and TE2001 cold head temperature (K); and the cryocooler (TC2001) rejector, motor, controller and ambient temperatures, its output and set voltages, and its output power. Tiles at the top show the latest values (blank if nothing was saved in the last minute). The cryocooler plots and tiles leave out the IO error values. The MFC setpoint, the cryocooler set voltage and the ambient temperature are dashed, and every stored reading is plotted without averaging. The switches at the top set each plot's y-axis to linear or log (PT2104 and PT2105 start on log, the others on linear); a log axis leaves out zero and negative values. Each plot runs its query twice, and only the copy whose condition matches the switch returns rows; the `*_log` copy is drawn on a log axis. Dashboards in `grafana/provisioning/dashboards/slow_control` are loaded into that folder, and those in `grafana/provisioning/dashboards/rga` into the `RGA` folder. Each provider must read its own subfolder: Grafana also reads subfolders, so a dashboard seen by two providers is loaded twice and stops updating. Grafana reads the dashboard files only when it starts, so run `docker restart grafana` after editing them.
 
 ### Environment variables for `sc_recorder`
 

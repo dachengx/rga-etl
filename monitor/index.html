@@ -247,6 +247,15 @@
           x: 930.5,
           y: 505,
         },
+        {
+          // Cold head temperature, left of the TE2001 box
+          id: "TE2001K",
+          // label: "TE2001",
+          unit: "K",
+          decimals: 1,
+          x: 318,
+          y: 435,
+        },
       ];
 
       // ============================================================
@@ -329,6 +338,7 @@
         TP2102ActSpd: 0.0,
         TP2102DrvCrt: 0.0,
         TP2102TmpMtr: 0.0,
+        TE2001K: 0.0,
       };
 
       const image = document.getElementById("pidImage");
@@ -589,7 +599,7 @@
           // Timestamp prevents the browser from returning cached JSON.
           const cacheBuster = Date.now();
 
-          const files = ["pv", "pt", "mfc", "bptp"];
+          const files = ["pv", "pt", "mfc", "bptp", "tc"];
 
           const responses = await Promise.all(
             files.map((name) =>

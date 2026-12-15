@@ -1,15 +1,15 @@
 """Subscribe to the PLC status topics and save them to the slow control database.
 
-Every message of the analog topics (pressures, mass flow controller, pumps and temperatures) is
-saved, while the valve states are saved only when any valve changes, and once each time the recorder
-starts. Rows are queued and inserted in batches; while the database is unreachable they are kept (up
-to SC_MAX_PENDING rows) and retried.
+Every message of the analog topics (pressures, mass flow controller, pumps, temperatures and
+cryocooler readings) is saved, while the valve states and the cryocooler state are saved only when
+they change, and once each time the recorder starts. Rows are queued and inserted in batches; while
+the database is unreachable they are kept (up to SC_MAX_PENDING rows) and retried.
 
 When the PLC fails to read a device it publishes an unphysical value (IO_ERROR_VALUES), which is
 saved as is; the start and end of each such run of errors is logged.
 
 Rows of the analog tables older than SC_DOWNSAMPLE_AFTER_DAYS are thinned to one row per
-SC_DOWNSAMPLE_INTERVAL seconds. Valve states are never downsampled.
+SC_DOWNSAMPLE_INTERVAL seconds. The tables saved only on change are never downsampled.
 
 """
 
@@ -22,7 +22,7 @@ import datetime as dt
 from collections import deque
 
 import paho.mqtt.client as mqtt
-from sqlalchemy import Boolean, delete, func, insert, select, update
+from sqlalchemy import Boolean, Integer, delete, func, insert, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from rga_etl.databases.slow_control import (
@@ -30,12 +30,22 @@ from rga_etl.databases.slow_control import (
     MFCReading,
     PTReading,
     PumpReading,
+    TCReading,
+    TCStatus,
     TEReading,
     ValveState,
     tag_columns,
 )
 from rga_etl.databases.utils import init_slow_control_engine
-from rga_etl.pc_plc.topics import MONITOR_PV, MONITOR_PT, MONITOR_MFC, MONITOR_BPTP, MONITOR_TE
+from rga_etl.pc_plc.topics import (
+    MONITOR_BPTP,
+    MONITOR_MFC,
+    MONITOR_PT,
+    MONITOR_PV,
+    MONITOR_TC,
+    MONITOR_TCSTS,
+    MONITOR_TE,
+)
 
 # -------------------------
 # Config
@@ -55,9 +65,13 @@ TOPIC_TABLES = {
     MONITOR_MFC: MFCReading,
     MONITOR_BPTP: PumpReading,
     MONITOR_TE: TEReading,
+    MONITOR_TC: TCReading,
+    MONITOR_TCSTS: TCStatus,
 }
-# Only the analog readings are downsampled; every valve change is kept
-DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading, TEReading)
+# Tables saved only when their row changes; they are never downsampled
+ON_CHANGE_TABLES = (ValveState, TCStatus)
+# Only the analog readings are downsampled; every change of the tables above is kept
+DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading, TEReading, TCReading)
 
 # Unphysical value the PLC publishes for a tag when it fails to read it from the device. It is
 # saved as is, like any other value; the recorder only logs when a tag starts and stops failing.
@@ -68,6 +82,30 @@ IO_ERROR_VALUES = {
     **{f"TP{n}ActSpd": -1 for n in (2001, 2102)},
     **{f"{p}{n}DrvCrt": -1 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},
     **{f"{p}{n}TmpMtr": -300 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},
+    # Cryocooler: temperatures -300, other reals and the 32-bit error code -1, and the 16-bit
+    # unsigned values (V memory in the PLC) 65535; the last three are in tc_status
+    **{
+        name: -300
+        for name in (
+            "TE2001K",
+            "TC2001TmpSetK",
+            "TC2001TmpRejC",
+            "TC2001TmpMtrC",
+            "TC2001TmpCtrlC",
+            "TC2001TmpAmbC",
+        )
+    },
+    **{
+        name: -1
+        for name in (
+            "TC2001VltSetV",
+            "TC2001VltOutV",
+            "TC2001CrtOutA",
+            "TC2001VltBusV",
+            "TC2001ErrCode",
+        )
+    },
+    **{name: 65535 for name in ("TC2001Status", "TC2001Mode", "TC2001PwrOutW")},
 }
 
 EPOCH = dt.datetime(1970, 1, 1)
@@ -88,6 +126,8 @@ def to_column_value(column, value):
     """
     if isinstance(column.type, Boolean):
         return bool(value) if isinstance(value, (bool, int)) else None
+    if isinstance(column.type, Integer):
+        return int(value) if isinstance(value, (int, float)) and float(value).is_integer() else None
     if isinstance(value, (int, float)) and math.isfinite(value):
         return float(value)
     return None
@@ -102,7 +142,8 @@ class SlowControlRecorder:
         self.pending: deque = deque(maxlen=max_pending)
         self.dropped = 0
         self.lock = threading.Lock()
-        self.last_valves = None
+        # Model -> last queued row of the tables saved only on change
+        self.last_rows: dict = {}
         self.warned: set = set()
         # Tag -> time of the first message of its current run of IO errors
         self.io_errors: dict = {}
@@ -126,7 +167,7 @@ class SlowControlRecorder:
             print(f"IO error cleared: {name} is read again after {received_at - since}")
 
     def handle_message(self, topic, payload, received_at):
-        """Queue the row of a message, unless it holds valve states that did not change."""
+        """Queue the row of a message, unless its table is saved on change and it did not change."""
         model = TOPIC_TABLES.get(topic)
         if model is None:
             return
@@ -151,10 +192,10 @@ class SlowControlRecorder:
             self.track_io_error(column.name, value, received_at)
             row[column.name] = value
 
-        if model is ValveState:
-            if row == self.last_valves:
+        if model in ON_CHANGE_TABLES:
+            if row == self.last_rows.get(model):
                 return
-            self.last_valves = dict(row)
+            self.last_rows[model] = dict(row)
         row["time"] = received_at
 
         with self.lock:

@@ -332,7 +332,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "Latest TE2001C",
+      "description": "Latest TE2001K, cold head temperature",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -350,7 +350,7 @@
               }
             ]
           },
-          "unit": "celsius"
+          "unit": "kelvin"
         },
         "overrides": []
       },
@@ -384,11 +384,203 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, TE2001K AS \"TE2001\"\nFROM tc_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
       "title": "TE2001",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "Latest TC2001 rejector, motor, controller and ambient temperatures",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [],
+          "noValue": "No data in the last minute",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 4
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time, NULLIF(TC2001TmpRejC, -300) AS \"Rejector\", NULLIF(TC2001TmpMtrC, -300) AS \"Motor\", NULLIF(TC2001TmpCtrlC, -300) AS \"Controller\", NULLIF(TC2001TmpAmbC, -300) AS \"Ambient\"\nFROM tc_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "title": "TC temperatures",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "Latest TC2001VltOutV and TC2001VltSetV",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [],
+          "noValue": "No data in the last minute",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "volt"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 4
+      },
+      "id": 15,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time, NULLIF(TC2001VltOutV, -1) AS \"Output\", NULLIF(TC2001VltSetV, -1) AS \"Setpoint\"\nFROM tc_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "title": "TC voltage",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "Latest TC2001PwrOutW",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [],
+          "noValue": "No data in the last minute",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "id": 16,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time, NULLIF(TC2001PwrOutW, 65535) AS \"TC2001\"\nFROM tc_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "title": "TC power",
       "type": "stat"
     },
     {
@@ -461,7 +653,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 4
+        "y": 8
       },
       "id": 6,
       "options": {
@@ -574,7 +766,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 4
+        "y": 8
       },
       "id": 7,
       "options": {
@@ -687,7 +879,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 4
+        "y": 8
       },
       "id": 12,
       "options": {
@@ -826,7 +1018,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 13
+        "y": 17
       },
       "id": 8,
       "options": {
@@ -969,7 +1161,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 13
+        "y": 17
       },
       "id": 9,
       "options": {
@@ -1017,7 +1209,120 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "TE2001C",
+      "description": "TE2001K, cold head temperature",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 8,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#338ced",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kelvin"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, TE2001K AS \"TE2001\"\nFROM tc_readings\nWHERE '${te2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, TE2001K AS \"TE2001\"\nFROM tc_readings\nWHERE '${te2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
+        }
+      ],
+      "title": "TE2001 temperature",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "TC2001TmpRejC, TC2001TmpMtrC, TC2001TmpCtrlC and TC2001TmpAmbC (dashed)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1063,6 +1368,344 @@
         "overrides": [
           {
             "matcher": {
+              "id": "byName",
+              "options": "Rejector"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Motor"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Controller"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3fae49"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ambient"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 26
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, NULLIF(TC2001TmpRejC, -300) AS \"Rejector\", NULLIF(TC2001TmpMtrC, -300) AS \"Motor\", NULLIF(TC2001TmpCtrlC, -300) AS \"Controller\", NULLIF(TC2001TmpAmbC, -300) AS \"Ambient\"\nFROM tc_readings\nWHERE '${tc_temperature_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, NULLIF(TC2001TmpRejC, -300) AS \"Rejector\", NULLIF(TC2001TmpMtrC, -300) AS \"Motor\", NULLIF(TC2001TmpCtrlC, -300) AS \"Controller\", NULLIF(TC2001TmpAmbC, -300) AS \"Ambient\"\nFROM tc_readings\nWHERE '${tc_temperature_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
+        }
+      ],
+      "title": "TC temperatures",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "TC2001VltOutV (solid) and set voltage TC2001VltSetV (dashed)",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 8,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#338ced",
+                "value": null
+              }
+            ]
+          },
+          "unit": "volt"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Output"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Setpoint"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A_log"
+            },
+            "properties": [
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 26
+      },
+      "id": 18,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, NULLIF(TC2001VltOutV, -1) AS \"Output\", NULLIF(TC2001VltSetV, -1) AS \"Setpoint\"\nFROM tc_readings\nWHERE '${tc_voltage_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, NULLIF(TC2001VltOutV, -1) AS \"Output\", NULLIF(TC2001VltSetV, -1) AS \"Setpoint\"\nFROM tc_readings\nWHERE '${tc_voltage_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "refId": "A_log"
+        }
+      ],
+      "title": "TC voltage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "TC2001PwrOutW, output power",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 8,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#338ced",
+                "value": null
+              }
+            ]
+          },
+          "unit": "watt"
+        },
+        "overrides": [
+          {
+            "matcher": {
               "id": "byFrameRefID",
               "options": "A_log"
             },
@@ -1082,9 +1725,9 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 13
+        "y": 26
       },
-      "id": 13,
+      "id": 19,
       "options": {
         "legend": {
           "calcs": [],
@@ -1107,7 +1750,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${te2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(TC2001PwrOutW, 65535) AS \"TC2001\"\nFROM tc_readings\nWHERE '${tc_power_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         },
         {
@@ -1118,11 +1761,11 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, TE2001C AS \"TE2001\"\nFROM te_readings\nWHERE '${te2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(TC2001PwrOutW, 65535) AS \"TC2001\"\nFROM tc_readings\nWHERE '${tc_power_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A_log"
         }
       ],
-      "title": "TE2001 temperature",
+      "title": "TC power",
       "type": "timeseries"
     }
   ],
@@ -1272,6 +1915,87 @@
         "name": "te2001_scale",
         "label": "TE2001 axis",
         "description": "Y-axis scale of the TE2001 temperature plot",
+        "query": "linear,log",
+        "current": {
+          "text": "linear",
+          "value": "linear"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": false,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "tc_temperature_scale",
+        "label": "TC temperature axis",
+        "description": "Y-axis scale of the TC temperatures plot",
+        "query": "linear,log",
+        "current": {
+          "text": "linear",
+          "value": "linear"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": false,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "tc_voltage_scale",
+        "label": "TC voltage axis",
+        "description": "Y-axis scale of the TC voltage plot",
+        "query": "linear,log",
+        "current": {
+          "text": "linear",
+          "value": "linear"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "linear",
+            "value": "linear"
+          },
+          {
+            "selected": false,
+            "text": "log",
+            "value": "log"
+          }
+        ],
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "tc_power_scale",
+        "label": "TC power axis",
+        "description": "Y-axis scale of the TC power plot",
         "query": "linear,log",
         "current": {
           "text": "linear",
