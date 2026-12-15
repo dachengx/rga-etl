@@ -1209,7 +1209,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "TE2001K, cold head temperature",
+      "description": "TE2001K, cold head temperature (solid), and target temperature TC2001TmpSetK (dashed)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1255,6 +1255,32 @@
         "overrides": [
           {
             "matcher": {
+              "id": "byName",
+              "options": "Setpoint"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
               "id": "byFrameRefID",
               "options": "A_log"
             },
@@ -1282,7 +1308,7 @@
           "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "hideZeros": false,
@@ -1299,7 +1325,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, TE2001K AS \"TE2001\"\nFROM tc_readings\nWHERE '${te2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, TE2001K AS \"TE2001\", NULLIF(TC2001TmpSetK, -300) AS \"Setpoint\"\nFROM tc_readings\nWHERE '${te2001_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         },
         {
@@ -1310,7 +1336,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, TE2001K AS \"TE2001\"\nFROM tc_readings\nWHERE '${te2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, TE2001K AS \"TE2001\", NULLIF(TC2001TmpSetK, -300) AS \"Setpoint\"\nFROM tc_readings\nWHERE '${te2001_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A_log"
         }
       ],
