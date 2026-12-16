@@ -12,7 +12,7 @@ The PLC used in this repo is [BRX Do-more PLC BX-DM1E-10ER3-D](https://www.autom
 
 ### Cryocooler commands
 
-The `TC` program of the PLC reads the cryocooler (Lihan CT5544 controller, Modbus RTU on `@SERIO_003_C`) every 2 s and, between two readings, runs at most one command. A command is requested by setting its bit, which the PLC clears when the command is done:
+The `TC` program of the PLC reads the cryocooler (Lihan CT5544 controller, Modbus RTU on `@SERIO_003_C`) every 2 s and, between two readings, runs at most one command. A command is requested by setting its bit, which the PLC clears when the command is done. All request bits, of the TC, the MFC, the MKS gauges and the pumps, are cleared by the system task `$tFirstScan` when the PLC starts (power-up or `Program` to `Run`), so a request left on before a power cut or a program download is not run:
 
 | Bit | Command |
 |---|---|
@@ -24,6 +24,58 @@ The `TC` program of the PLC reads the cryocooler (Lihan CT5544 controller, Modbu
 | `C33` `TC2001TglModeReq` | Switch between temperature control mode and power mode: read Configuration Parameter A (holding register 30), flip only bit 0 and write it back |
 
 Set `R22` or `R23` before its bit. Both manuals give holding register 2 one decimal (770 for 77.0 K), but the controller takes a written value as whole K (writing 750 set 750.0 K) while it reads back with one decimal, so the PLC writes `R22` unscaled; the set voltage (register 3) does take one decimal. The commands that write a holding register then save the holding registers in the controller (coil 64), so the values survive a power cycle. `C35` `ErrTC2001Cmd` is set when the last command failed and cleared when one succeeds; `C27` `ErrTC2001IO` is set when a read of the last cycle failed. Both are published in `monitor/tcsts`. The new values show up in `monitor/tc` and `monitor/tcsts` at the next reading.
+
+### MFC setpoint
+
+The `MFC` program reads the mass flow controller (Modbus RTU on `@IntSerModbusClient`) every 1 s: the measured flow (`R4` `MFCFMsrSLPM`) and the setpoint read back from the MFC (`R2` `MFCFSetSLPM`). To change the setpoint, set `R0` `MFCFSetSLPMCmd` (SLPM), then `C0` `MFCSetReq`; between two readings the PLC writes `R0` to the MFC and clears `C0`. The PLC never writes a setpoint on its own, so the MFC keeps its setpoint when the PLC restarts. `C37` `ErrMFCCmd` is set when the last write failed and cleared when one succeeds; `C1` `ErrMFCIO` is set when a read of the last cycle failed. Both are published in `monitor/mfc`, and the new setpoint shows up there at the next reading.
+
+### MKS gauges
+
+The `PT` program reads the MKS gauges PT2003 and PT2104 (both on `@SERIO_003_D`) every 2 s (`R5` `PT2003Torr`, `R6` `PT2104Torr`) and, between two readings, runs at most one command. A command is requested by setting its bit, which the PLC clears when the command is done:
+
+| Bit | Command |
+|---|---|
+| `C40` `PT2003TnOffReq` | Turn PT2003 off (`FP!OFF`); the off commands run first if several bits are set |
+| `C42` `PT2104TnOffReq` | Turn PT2104 off (`FP!OFF`) |
+| `C39` `PT2003TnOnReq` | Turn PT2003 on (`FP!ON`) |
+| `C41` `PT2104TnOnReq` | Turn PT2104 on (`FP!ON`) |
+| `C52` `PTSetAddrReq` | Set the address of the gauge on the bus to `V27` `PTAddrToSet` (see [Device addresses](#device-addresses)) |
+
+The PLC never turns a gauge on or off on its own, also not when it starts. `C38` `ErrPTCmd` is set when the last command got no reply and cleared when one gets a reply; `C2` `ErrPTIO` is set when a read of the last cycle got no reply. Both are published in `monitor/pt`. The PLC does not check the gauge's reply for `ACK`, so a refused command (`NAK`) counts as done.
+
+### Pumps
+
+The `BPTP` program reads the booster pumps BP2001 and BP2102 (Pfeiffer protocol on `@SERIO_003_A`) and the turbo pumps TP2001 and TP2102 (on `@SERIO_003_B`) every 2 s: speed, drive current and motor temperature, published in `monitor/bptp`. Between two readings it runs at most one command. A command is requested by setting its bit, which the PLC clears when the command is done; the off commands run first, the turbo pumps before the boosters, then the on commands, the boosters before the turbo pumps:
+
+| Bit | Command |
+|---|---|
+| `C43` `BP2001TnOnReq` | Turn BP2001 on (parameter 010 `PumpgStatn` on) |
+| `C44` `BP2001TnOffReq` | Turn BP2001 off (parameter 010 off) |
+| `C45` `BP2102TnOnReq` | Turn BP2102 on (parameter 010 on) |
+| `C46` `BP2102TnOffReq` | Turn BP2102 off (parameter 010 off) |
+| `C47` `TP2001TnOnReq` | Turn TP2001 on (parameter 010 `PumpgStatn` on, then 023 `MotorPump` on) |
+| `C48` `TP2001TnOffReq` | Turn TP2001 off (parameter 023 off) |
+| `C49` `TP2102TnOnReq` | Turn TP2102 on (parameters 010 and 023 on) |
+| `C50` `TP2102TnOffReq` | Turn TP2102 off (parameter 023 off) |
+| `C53` `BPSetAddrReq` | Set the address of the booster pump on `@SERIO_003_A` to `V28` `BPAddrToSet` (see [Device addresses](#device-addresses)) |
+| `C54` `TPSetAddrReq` | Set the address of the turbo pump on `@SERIO_003_B` to `V29` `TPAddrToSet` |
+
+The PLC never turns a pump on or off on its own, also not when it starts. `C51` `ErrBPTPCmd` is set when the last command got no reply and cleared when one gets a reply; `C8` `ErrBP2001IO`, `C7` `ErrBP2102IO`, `C9` `ErrTP2001IO` and `C6` `ErrTP2102IO` are set when the last read of that pump failed. These bits are not published: `monitor/bptp` is already close to the 256-character limit of a PLC string.
+
+### Device addresses
+
+The PLC talks to each gauge and pump at the address in a register, set by `$tFirstScan` when the PLC starts:
+
+| Device | Register | Address |
+|---|---|---|
+| PT2003 | `V21` `PT2003Addr` | 3 |
+| PT2104 | `V22` `PT2104Addr` | 104 |
+| BP2001 | `V23` `BP2001Addr` | 1 |
+| BP2102 | `V24` `BP2102Addr` | 102 |
+| TP2001 | `V25` `TP2001Addr` | 1 |
+| TP2102 | `V26` `TP2102Addr` | 102 |
+
+To give a new device its address, connect it alone to its bus, set the address to give in `V27` `PTAddrToSet`, `V28` `BPAddrToSet` or `V29` `TPAddrToSet`, then set the request bit `C52` `PTSetAddrReq`, `C53` `BPSetAddrReq` or `C54` `TPSetAddrReq`. The address is sent to the address every device answers (254 for the MKS gauges, 0 for the Pfeiffer pumps), then the device is asked for its address at the new one; the command fails, and sets `C38` `ErrPTCmd` or `C51` `ErrBPTPCmd`, when it does not answer there. To use a different address for a device, change its `MOVE` in `$tFirstScan`.
 
 ## Docker services
 
@@ -195,8 +247,8 @@ All RGA topics are prefixed with `rga`. The `rga_control` service publishes the 
 | PC → PLC | `rga/noresponse` | `1` = the command has no response |
 | PLC → PC | `rga/response` | Raw response payload from the RGA |
 | PLC → PC | `monitor/pv` | Valve states (JSON) |
-| PLC → PC | `monitor/pt` | Pressure readings (JSON) |
-| PLC → PC | `monitor/mfc` | Mass flow controller setpoint and measurement (JSON) |
+| PLC → PC | `monitor/pt` | Pressure readings and the PLC error bits of the MKS gauges (JSON) |
+| PLC → PC | `monitor/mfc` | Mass flow controller setpoint (read back from the MFC), measurement and the PLC error bits (JSON) |
 | PLC → PC | `monitor/bptp` | Booster and turbo pump readings (JSON) |
 | PLC → PC | `monitor/te` | Temperature sensor readings, °C (JSON) |
 | PLC → PC | `monitor/tc` | Cryocooler readings, cold head temperature in K (JSON) |
@@ -230,9 +282,9 @@ The `sc_recorder` service subscribes to the same `monitor/*` topics as `monitor_
 | `monitor/tc` | `tc_readings` | Every message |
 | `monitor/tcsts` | `tc_status` | Only when it changes, and once each time `sc_recorder` starts |
 
-`sc_recorder` creates missing tables when it starts and never changes existing ones.
+`sc_recorder` creates missing tables and adds missing columns when it starts; it never removes or changes a column.
 
-When the PLC fails to read a device it publishes an unphysical value instead: -1 for the MKS pressures (`PT2003Torr`, `PT2104Torr`), the MFC measured flow (`MFCFMsrSLPM`) and the pump speeds and drive currents, and -300 for the pump motor temperatures. For the cryocooler (`TC2001…`, `TE2001K`) it publishes -300 for the temperatures, -1 for the other real values and the error code, and 65535 for the 16-bit values: status flags, operating mode, controller and motor status, Configuration Parameter A and output power. These values are saved as they are, like any other value, so exclude them when analysing the data. `sc_recorder` logs one line when a tag starts failing and one when it is read again (`docker logs -t sc_recorder` adds the times); the list is `IO_ERROR_VALUES` in `rga_etl/pc_plc/sc_recorder.py`.
+When the PLC fails to read a device it publishes an unphysical value instead: -1 for the MKS pressures (`PT2003Torr`, `PT2104Torr`), the MFC setpoint and measured flow (`MFCFSetSLPM`, `MFCFMsrSLPM`) and the pump speeds and drive currents, and -300 for the pump motor temperatures. For the cryocooler (`TC2001…`, `TE2001K`) it publishes -300 for the temperatures, -1 for the other real values and the error code, and 65535 for the 16-bit values: status flags, operating mode, controller and motor status, Configuration Parameter A and output power. These values are saved as they are, like any other value, so exclude them when analysing the data. `sc_recorder` logs one line when a tag starts failing and one when it is read again (`docker logs -t sc_recorder` adds the times); the list is `IO_ERROR_VALUES` in `rga_etl/pc_plc/sc_recorder.py`.
 
 Rows of `pt_readings`, `mfc_readings`, `pump_readings`, `te_readings` and `tc_readings` older than about 10 years are downsampled to one row per 10 s; the progress is kept in the `downsample_progress` table. `valve_states` and `tc_status` are never downsampled. A tag added in the PLC is not saved until a column of the same name is added to the model; `sc_recorder` logs a warning for such tags (`docker logs -f sc_recorder`). When it starts, `sc_recorder` adds the columns missing from the existing tables, and the rows saved before hold NULL in them, which Grafana leaves blank. Columns are never removed or changed.
 

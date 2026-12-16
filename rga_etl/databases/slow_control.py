@@ -58,6 +58,8 @@ class PTReading(Base):
     PT2003Torr = Column(Float)  # Torr
     PT2104Torr = Column(Float)  # Torr
     PT2105bar = Column(Float)  # bar
+    ErrPTIO = Column(Boolean)  # the PLC failed to read PT2003 or PT2104 in the last cycle
+    ErrPTCmd = Column(Boolean)  # the last on/off command to PT2003 or PT2104 failed
 
 
 class MFCReading(Base):
@@ -67,8 +69,10 @@ class MFCReading(Base):
     id = Column(Integer, primary_key=True)
     time = Column(Timestamp, nullable=False, index=True)
 
-    MFCFSetSLPM = Column(Float)  # setpoint, SLPM
+    MFCFSetSLPM = Column(Float)  # setpoint read back from the MFC, SLPM
     MFCFMsrSLPM = Column(Float)  # measurement, SLPM
+    ErrMFCIO = Column(Boolean)  # the PLC failed to read the MFC in the last cycle
+    ErrMFCCmd = Column(Boolean)  # the last setpoint write to the MFC failed
 
 
 class PumpReading(Base):

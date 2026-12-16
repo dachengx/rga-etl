@@ -78,6 +78,7 @@ DOWNSAMPLED_TABLES = (PTReading, MFCReading, PumpReading, TEReading, TCReading)
 IO_ERROR_VALUES = {
     "PT2003Torr": -1,
     "PT2104Torr": -1,
+    "MFCFSetSLPM": -1,
     "MFCFMsrSLPM": -1,
     **{f"TP{n}ActSpd": -1 for n in (2001, 2102)},
     **{f"{p}{n}DrvCrt": -1 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},

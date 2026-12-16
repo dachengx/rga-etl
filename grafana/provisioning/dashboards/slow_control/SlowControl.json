@@ -128,7 +128,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Torr AS \"PT2104\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, NULLIF(PT2104Torr, -1) AS \"PT2104\"\nFROM pt_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
@@ -256,7 +256,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time, MFCFMsrSLPM AS \"MFC\"\nFROM mfc_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
+          "rawSql": "SELECT time, NULLIF(MFCFMsrSLPM, -1) AS \"MFC\"\nFROM mfc_readings\nWHERE time > UTC_TIMESTAMP() - INTERVAL 1 MINUTE\nORDER BY time DESC\nLIMIT 1",
           "refId": "A"
         }
       ],
@@ -791,7 +791,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Torr AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(PT2104Torr, -1) AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         },
         {
@@ -802,7 +802,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, PT2104Torr AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(PT2104Torr, -1) AS \"PT2104\"\nFROM pt_readings\nWHERE '${pt2104_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A_log"
         }
       ],
@@ -1043,7 +1043,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, MFCFMsrSLPM AS \"Measured\", MFCFSetSLPM AS \"Setpoint\"\nFROM mfc_readings\nWHERE '${mfc_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(MFCFMsrSLPM, -1) AS \"Measured\", NULLIF(MFCFSetSLPM, -1) AS \"Setpoint\"\nFROM mfc_readings\nWHERE '${mfc_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         },
         {
@@ -1054,7 +1054,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, MFCFMsrSLPM AS \"Measured\", MFCFSetSLPM AS \"Setpoint\"\nFROM mfc_readings\nWHERE '${mfc_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(MFCFMsrSLPM, -1) AS \"Measured\", NULLIF(MFCFSetSLPM, -1) AS \"Setpoint\"\nFROM mfc_readings\nWHERE '${mfc_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A_log"
         }
       ],
@@ -2028,7 +2028,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT GREATEST(time, $__timeFrom()) AS time,\n  IF(TC2001Status = 65535, NULL, TC2001Status & 1) AS \"Running flag\",\n  CASE TC2001Mode WHEN 0 THEN 'Power mode' WHEN 1 THEN 'Temperature control mode' END AS \"Operating mode\",\n  CASE TC2001CtrlSts WHEN 0 THEN 'Idle' WHEN 1 THEN 'Constant power output' WHEN 2 THEN 'Cooling'\n    WHEN 3 THEN 'Cooling' WHEN 4 THEN 'Cooling' WHEN 5 THEN 'Heater compensation'\n    WHEN 6 THEN 'Heating' END AS \"Controller status\",\n  CASE WHEN TC2001ErrCode = -1 THEN NULL WHEN TC2001ErrCode = 0 THEN 'None' ELSE CONCAT_WS(', ',\n    IF(TC2001ErrCode & 1, 'Configuration parameter error', NULL),\n    IF(TC2001ErrCode & 2, 'Controller initialization error', NULL),\n    IF(TC2001ErrCode & 4, 'Output overcurrent', NULL),\n    IF(TC2001ErrCode & 8, 'Output overload', NULL),\n    IF(TC2001ErrCode & 16, 'Motor stroke too large', NULL),\n    IF(TC2001ErrCode & 32, 'Rejector temperature too high', NULL),\n    IF(TC2001ErrCode & 64, 'Motor temperature too high', NULL),\n    IF(TC2001ErrCode & 128, 'Controller temperature too high', NULL),\n    IF(TC2001ErrCode & 256, 'Ambient temperature too low', NULL),\n    IF(TC2001ErrCode & 65536, 'Motor phase-loss protection', NULL),\n    IF(TC2001ErrCode & 131072, 'Communication failure', NULL),\n    IF(TC2001ErrCode & 262144, 'Bus voltage error', NULL),\n    IF(TC2001ErrCode & 524288, 'Input voltage error', NULL),\n    IF(TC2001ErrCode & 2097152, 'Coldhead temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 4194304, 'Rejector temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 8388608, 'Motor temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 16777216, 'Controller temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 134217728, 'Acceleration sensor failure', NULL)) END AS \"Error code\",\n  COALESCE(NULLIF(CONCAT_WS(', ', IF(ErrTC2001IO, 'Reading the controller failed', NULL),\n    IF(ErrTC2001Cmd, 'Last command to the controller failed', NULL)), ''), 'OK') AS \"PLC communication\"\nFROM tc_status\nWHERE time >= (SELECT COALESCE(MAX(time), '1970-01-01') FROM tc_status WHERE time < $__timeFrom())\n  AND time <= $__timeTo()\nORDER BY time",
+          "rawSql": "SELECT GREATEST(time, $__timeFrom() + INTERVAL 1 SECOND) AS time,\n  IF(TC2001Status = 65535, NULL, TC2001Status & 1) AS \"Running flag\",\n  CASE TC2001Mode WHEN 0 THEN 'Power mode' WHEN 1 THEN 'Temperature control mode' END AS \"Operating mode\",\n  CASE TC2001CtrlSts WHEN 0 THEN 'Idle' WHEN 1 THEN 'Constant power output' WHEN 2 THEN 'Cooling'\n    WHEN 3 THEN 'Cooling' WHEN 4 THEN 'Cooling' WHEN 5 THEN 'Heater compensation'\n    WHEN 6 THEN 'Heating' END AS \"Controller status\",\n  CASE WHEN TC2001ErrCode = -1 THEN NULL WHEN TC2001ErrCode = 0 THEN 'None' ELSE CONCAT_WS(', ',\n    IF(TC2001ErrCode & 1, 'Configuration parameter error', NULL),\n    IF(TC2001ErrCode & 2, 'Controller initialization error', NULL),\n    IF(TC2001ErrCode & 4, 'Output overcurrent', NULL),\n    IF(TC2001ErrCode & 8, 'Output overload', NULL),\n    IF(TC2001ErrCode & 16, 'Motor stroke too large', NULL),\n    IF(TC2001ErrCode & 32, 'Rejector temperature too high', NULL),\n    IF(TC2001ErrCode & 64, 'Motor temperature too high', NULL),\n    IF(TC2001ErrCode & 128, 'Controller temperature too high', NULL),\n    IF(TC2001ErrCode & 256, 'Ambient temperature too low', NULL),\n    IF(TC2001ErrCode & 65536, 'Motor phase-loss protection', NULL),\n    IF(TC2001ErrCode & 131072, 'Communication failure', NULL),\n    IF(TC2001ErrCode & 262144, 'Bus voltage error', NULL),\n    IF(TC2001ErrCode & 524288, 'Input voltage error', NULL),\n    IF(TC2001ErrCode & 2097152, 'Coldhead temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 4194304, 'Rejector temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 8388608, 'Motor temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 16777216, 'Controller temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 134217728, 'Acceleration sensor failure', NULL)) END AS \"Error code\",\n  COALESCE(NULLIF(CONCAT_WS(', ', IF(ErrTC2001IO, 'Reading the controller failed', NULL),\n    IF(ErrTC2001Cmd, 'Last command to the controller failed', NULL)), ''), 'OK') AS \"PLC communication\"\nFROM tc_status\nWHERE time >= (SELECT COALESCE(MAX(time), '1970-01-01') FROM tc_status WHERE time < $__timeFrom())\n  AND time <= $__timeTo()\nORDER BY time",
           "refId": "A"
         }
       ],
