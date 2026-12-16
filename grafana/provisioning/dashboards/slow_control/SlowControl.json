@@ -1686,7 +1686,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "TC2001PwrOutW, output power",
+      "description": "TC2001PwrOutW, output power (left axis), and TC2001CrtOutA, output current (right axis)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1695,7 +1695,7 @@
           },
           "custom": {
             "axisBorderShow": false,
-            "axisColorMode": "text",
+            "axisColorMode": "series",
             "axisLabel": "",
             "axisPlacement": "auto",
             "drawStyle": "line",
@@ -1744,6 +1744,29 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Current"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "amp"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0752d"
+                }
+              }
+            ]
           }
         ]
       },
@@ -1776,7 +1799,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, NULLIF(TC2001PwrOutW, 65535) AS \"TC2001\"\nFROM tc_readings\nWHERE '${tc_power_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(TC2001PwrOutW, 65535) AS \"Power\",\n  NULLIF(TC2001CrtOutA, -1) AS \"Current\"\nFROM tc_readings\nWHERE '${tc_power_scale}' = 'linear' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A"
         },
         {
@@ -1787,7 +1810,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, NULLIF(TC2001PwrOutW, 65535) AS \"TC2001\"\nFROM tc_readings\nWHERE '${tc_power_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
+          "rawSql": "SELECT time, NULLIF(TC2001PwrOutW, 65535) AS \"Power\",\n  NULLIF(TC2001CrtOutA, -1) AS \"Current\"\nFROM tc_readings\nWHERE '${tc_power_scale}' = 'log' AND $__timeFilter(time)\nORDER BY time",
           "refId": "A_log"
         }
       ],
