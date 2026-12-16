@@ -137,9 +137,19 @@ class TCStatus(Base):
     id = Column(Integer, primary_key=True)
     time = Column(Timestamp, nullable=False, index=True)
 
-    TC2001Status = Column(Integer)  # bit 0 running, 1 fault, 2 stable, 3 power-off
-    TC2001Mode = Column(Integer)  # 0 power, 1 temperature control
-    TC2001ErrCode = Column(Integer)  # 32-bit fault bits, see the Modbus manual
+    # Status flags: bit 0 running flag, 1 fault flag, 2 control stability flag, 3 power-off flag
+    TC2001Status = Column(Integer)
+    TC2001Mode = Column(Integer)  # operating mode: 0 power mode, 1 temperature control mode
+    TC2001ErrCode = Column(Integer)  # error code, see the error code table of the Modbus manual
+    # Controller status: 0 idle, 1 constant power output, 2-4 cooling, 5 heater compensation,
+    # 6 heating
+    TC2001CtrlSts = Column(Integer)
+    TC2001MtrSts = Column(Integer)  # motor status: 0 sliding, 1 idle, 2 start, 3 running
+    # Configuration Parameter A (holding register 30), bits from bit 0 temperature control PID
+    # enable to bit 7 over-temperature reduction
+    TC2001CfgA = Column(Integer)
+    ErrTC2001IO = Column(Boolean)  # the PLC failed to read the controller in the last cycle
+    ErrTC2001Cmd = Column(Boolean)  # the last command to the controller failed
 
 
 class DownsampleProgress(Base):

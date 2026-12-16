@@ -1348,7 +1348,7 @@
         "type": "mysql",
         "uid": "slow_control"
       },
-      "description": "TC2001TmpRejC, TC2001TmpMtrC, TC2001TmpCtrlC and TC2001TmpAmbC (dashed)",
+      "description": "TC2001TmpRejC, TC2001TmpMtrC, TC2001TmpCtrlC and TC2001TmpAmbC (dashed).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1384,7 +1384,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#338ced",
+                "color": "green",
                 "value": null
               }
             ]
@@ -1793,6 +1793,247 @@
       ],
       "title": "TC power",
       "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "mysql",
+        "uid": "slow_control"
+      },
+      "description": "Cryocooler state from tc_status, named as in the Lihan Modbus manual: running flag (status flags, input register 2), operating mode, controller status and the decoded error code. PLC communication shows whether the PLC failed to read the controller (ErrTC2001IO) or the last command to it failed (ErrTC2001Cmd). The controller rows are blank while the PLC could not read it.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8e8e8e"
+          },
+          "custom": {
+            "fillOpacity": 70,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Running flag"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "On",
+                        "color": "#3fae49",
+                        "index": 0
+                      },
+                      "0": {
+                        "text": "Off",
+                        "color": "#8e8e8e",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Operating mode"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Temperature control mode": {
+                        "text": "Temperature control mode",
+                        "color": "#338ced",
+                        "index": 0
+                      },
+                      "Power mode": {
+                        "text": "Power mode",
+                        "color": "#a77dd6",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Controller status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Idle": {
+                        "text": "Idle",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "Constant power output": {
+                        "text": "Constant power output",
+                        "color": "#338ced",
+                        "index": 1
+                      },
+                      "Cooling": {
+                        "text": "Cooling",
+                        "color": "#338ced",
+                        "index": 2
+                      },
+                      "Heater compensation": {
+                        "text": "Heater compensation",
+                        "color": "#e76624",
+                        "index": 3
+                      },
+                      "Heating": {
+                        "text": "Heating",
+                        "color": "#e76624",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Error code"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "None": {
+                        "text": "None",
+                        "color": "#3fae49",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": ".+",
+                      "result": {
+                        "color": "#d63c3c",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PLC communication"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "text": "OK",
+                        "color": "#3fae49",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": ".+",
+                      "result": {
+                        "color": "#d63c3c",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 20,
+      "options": {
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "mergeValues": true,
+        "rowHeight": 0.85,
+        "showValue": "auto",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "slow_control"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT GREATEST(time, $__timeFrom()) AS time,\n  IF(TC2001Status = 65535, NULL, TC2001Status & 1) AS \"Running flag\",\n  CASE TC2001Mode WHEN 0 THEN 'Power mode' WHEN 1 THEN 'Temperature control mode' END AS \"Operating mode\",\n  CASE TC2001CtrlSts WHEN 0 THEN 'Idle' WHEN 1 THEN 'Constant power output' WHEN 2 THEN 'Cooling'\n    WHEN 3 THEN 'Cooling' WHEN 4 THEN 'Cooling' WHEN 5 THEN 'Heater compensation'\n    WHEN 6 THEN 'Heating' END AS \"Controller status\",\n  CASE WHEN TC2001ErrCode = -1 THEN NULL WHEN TC2001ErrCode = 0 THEN 'None' ELSE CONCAT_WS(', ',\n    IF(TC2001ErrCode & 1, 'Configuration parameter error', NULL),\n    IF(TC2001ErrCode & 2, 'Controller initialization error', NULL),\n    IF(TC2001ErrCode & 4, 'Output overcurrent', NULL),\n    IF(TC2001ErrCode & 8, 'Output overload', NULL),\n    IF(TC2001ErrCode & 16, 'Motor stroke too large', NULL),\n    IF(TC2001ErrCode & 32, 'Rejector temperature too high', NULL),\n    IF(TC2001ErrCode & 64, 'Motor temperature too high', NULL),\n    IF(TC2001ErrCode & 128, 'Controller temperature too high', NULL),\n    IF(TC2001ErrCode & 256, 'Ambient temperature too low', NULL),\n    IF(TC2001ErrCode & 65536, 'Motor phase-loss protection', NULL),\n    IF(TC2001ErrCode & 131072, 'Communication failure', NULL),\n    IF(TC2001ErrCode & 262144, 'Bus voltage error', NULL),\n    IF(TC2001ErrCode & 524288, 'Input voltage error', NULL),\n    IF(TC2001ErrCode & 2097152, 'Coldhead temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 4194304, 'Rejector temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 8388608, 'Motor temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 16777216, 'Controller temperature sensor failure', NULL),\n    IF(TC2001ErrCode & 134217728, 'Acceleration sensor failure', NULL)) END AS \"Error code\",\n  COALESCE(NULLIF(CONCAT_WS(', ', IF(ErrTC2001IO, 'Reading the controller failed', NULL),\n    IF(ErrTC2001Cmd, 'Last command to the controller failed', NULL)), ''), 'OK') AS \"PLC communication\"\nFROM tc_status\nWHERE time >= (SELECT COALESCE(MAX(time), '1970-01-01') FROM tc_status WHERE time < $__timeFrom())\n  AND time <= $__timeTo()\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "title": "TC state",
+      "type": "state-timeline"
     }
   ],
   "preload": false,

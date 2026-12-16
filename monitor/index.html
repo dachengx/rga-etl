@@ -137,6 +137,21 @@
         { id: "BP2102", label: "BP2102", x: 1150.5, y: 420.5 },
       ];
 
+      // Boxes outlined in the color of the device state. x, y, width and
+      // height follow the centre of the box's border in pid.png, so the
+      // outline is drawn on top of it.
+      const coolerDefinitions = [
+        {
+          id: "TC2001",
+          label: "TC2001",
+          x: 520.25,
+          y: 320.25,
+          width: 40,
+          // down to the top of the solid rectangle below the TC box
+          height: 50,
+        },
+      ];
+
       const sensorDefinitions = [
         {
           id: "PT2001Torr",
@@ -253,8 +268,19 @@
           // label: "TE2001",
           unit: "K",
           decimals: 1,
+          ioError: -300,
           x: 318,
           y: 435,
+        },
+        {
+          // Cryocooler output power, just right of the TC box
+          id: "TC2001PwrOutW",
+          unit: "W",
+          decimals: 0,
+          ioError: 65535,
+          align: "left",
+          x: 566,
+          y: 329,
         },
       ];
 
@@ -289,6 +315,12 @@
         pumpLabelColor: "black",
         pumpLabelBackground: "rgba(255, 255, 255, 0.5)",
         pumpLabelFont: "bold 10px Arial",
+
+        coolerRunningColor: "rgba(0, 220, 80, 0.9)",
+        coolerStoppedColor: "rgba(255, 40, 40, 0.9)",
+        coolerFaultColor: "rgba(255, 150, 0, 0.9)",
+        coolerUnknownColor: "rgba(150, 150, 150, 0.9)",
+        coolerBorderWidth: 3,
 
         sensorValueColor: "black",
         sensorBackground: "rgba(255, 255, 255, 0.5)",
@@ -339,6 +371,9 @@
         TP2102DrvCrt: 0.0,
         TP2102TmpMtr: 0.0,
         TE2001K: 0.0,
+        TC2001PwrOutW: 0.0,
+        // "running", "stopped", "fault" or null, from TC2001Status
+        TC2001: null,
       };
 
       const image = document.getElementById("pidImage");
@@ -421,9 +456,25 @@
           drawPump(pump, liveData[pump.id]);
         }
 
+        for (const cooler of coolerDefinitions) {
+          drawCooler(cooler, liveData[cooler.id]);
+        }
+
         for (const sensor of sensorDefinitions) {
           drawSensor(sensor, liveData[sensor.id]);
         }
+      }
+
+      function drawCooler(cooler, value) {
+        const colors = {
+          running: displayStyle.coolerRunningColor,
+          stopped: displayStyle.coolerStoppedColor,
+          fault: displayStyle.coolerFaultColor,
+        };
+
+        context.lineWidth = displayStyle.coolerBorderWidth;
+        context.strokeStyle = colors[value] ?? displayStyle.coolerUnknownColor;
+        context.strokeRect(cooler.x, cooler.y, cooler.width, cooler.height);
       }
 
       function drawValve(valve, value) {
@@ -481,7 +532,10 @@
 
         const numericValue = Number(value) * (sensor.scale ?? 1);
 
-        if (Number.isFinite(numericValue)) {
+        // The value the PLC publishes when it fails to read the device
+        if (sensor.ioError !== undefined && Number(value) === sensor.ioError) {
+          // keep "---"
+        } else if (Number.isFinite(numericValue)) {
           const absValue = Math.abs(numericValue);
 
           formattedValue =
@@ -573,6 +627,18 @@
           }
         }
 
+        // Cryocooler state from the status flags: bit 0 running, bit 1 fault;
+        // 65535 means the PLC could not read the controller.
+        const coolerStatus = Number(liveData.TC2001Status);
+
+        if (!Number.isInteger(coolerStatus) || coolerStatus === 65535) {
+          liveData.TC2001 = null;
+        } else if (coolerStatus & 2) {
+          liveData.TC2001 = "fault";
+        } else {
+          liveData.TC2001 = coolerStatus & 1 ? "running" : "stopped";
+        }
+
         drawDisplay();
 
         statusText.textContent =
@@ -599,7 +665,7 @@
           // Timestamp prevents the browser from returning cached JSON.
           const cacheBuster = Date.now();
 
-          const files = ["pv", "pt", "mfc", "bptp", "tc"];
+          const files = ["pv", "pt", "mfc", "bptp", "tc", "tcsts"];
 
           const responses = await Promise.all(
             files.map((name) =>

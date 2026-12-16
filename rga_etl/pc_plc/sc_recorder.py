@@ -83,7 +83,7 @@ IO_ERROR_VALUES = {
     **{f"{p}{n}DrvCrt": -1 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},
     **{f"{p}{n}TmpMtr": -300 for p, n in (("BP", 2001), ("BP", 2102), ("TP", 2001), ("TP", 2102))},
     # Cryocooler: temperatures -300, other reals and the 32-bit error code -1, and the 16-bit
-    # unsigned values (V memory in the PLC) 65535; the last three are in tc_status
+    # unsigned values (V memory in the PLC) 65535
     **{
         name: -300
         for name in (
@@ -105,7 +105,17 @@ IO_ERROR_VALUES = {
             "TC2001ErrCode",
         )
     },
-    **{name: 65535 for name in ("TC2001Status", "TC2001Mode", "TC2001PwrOutW")},
+    **{
+        name: 65535
+        for name in (
+            "TC2001Status",
+            "TC2001Mode",
+            "TC2001CtrlSts",
+            "TC2001MtrSts",
+            "TC2001CfgA",
+            "TC2001PwrOutW",
+        )
+    },
 }
 
 EPOCH = dt.datetime(1970, 1, 1)
