@@ -79,7 +79,8 @@ To give a new device its address, connect it alone to its bus, set the address t
 
 ## Docker services
 
-All commands, unless emphasized, are running in PowerShell.
+Unless otherwise specified, run all commands in PowerShell from the root directory of this repository.
+
 Install docker from [Docker Website](https://www.docker.com/). The MySQL and Grafana data are kept in the Docker volumes `rga-etl_mysql-data` and `rga-etl_grafana-data`.
 
 The containers reach the Mosquitto broker by its service name `mosquitto`, so no IP address is needed in `docker-compose.yml`. Only the PLC needs the PC's IP address: the PLC's `@MQTT_Broker` device points to `169.254.1.106:1883`, the address of the PC's Ethernet adapter connected to the PLC (`Ethernet 2`). Check it by `Get-NetIPAddress | Format-Table InterfaceAlias,IPAddress` (or `ipconfig` in `cmd`), and set it as a static IP so that it does not change after a reboot.
@@ -88,15 +89,23 @@ The services are split into two groups. `mosquitto`, `mysql`, `adminer`, `grafan
 
 The MySQL server holds two databases: `rga` for the RGA scans and `slow_control` for the PLC status, see [Slow control database](#slow-control-database).
 
-To start only the monitor, run
+To start the default services without RGA control, run
+
+```powershell
+docker compose up -d
 ```
-docker compose -f "$HOME\rga-etl\docker-compose.yml" up -d
+
+To start the same services with RGA control, run
+
+```powershell
+docker compose --profile rga up -d
 ```
-To also start the RGA control, run
+
+To stop and remove all service containers, including `rga_control`, run
+
+```powershell
+docker compose --profile rga down
 ```
-docker compose -f "$HOME\rga-etl\docker-compose.yml" --profile rga up -d
-```
-In `cmd`, replace `"$HOME\rga-etl\docker-compose.yml"` by `%USERPROFILE%\rga-etl\docker-compose.yml`. To stop the RGA control as well, `docker compose down` also needs `--profile rga`.
 
 Test mosquito sub/pub model
 
@@ -109,7 +118,17 @@ To connect to grafana, visit `http://localhost:3000/`. To connect to adminer, vi
 
 To view the monitor, visit `http://localhost:8000/`, or double-click `start_monitor.bat`, which starts the services without a profile (including the slow control recording) and opens the page. The `monitor_recorder` service subscribes to the `monitor/pv`, `monitor/pt`, `monitor/mfc`, `monitor/bptp`, `monitor/te`, `monitor/tc` and `monitor/tcsts` topics published by the PLC and saves them as JSON files in `monitor`, which the `monitor_web` service serves. On the page, the TC box is outlined green while the cryocooler runs, red while it is stopped, orange on a fault and grey when its state is unknown; its output power is shown next to it, and the cold head temperature next to TE2001.
 
-To check the log of `rga_control`, run `docker logs -f rga_control`. To rebuild `rga_control`, run `docker compose -f "$HOME\rga-etl\docker-compose.yml" --profile rga build --no-cache rga_control`.
+To follow the logs for `rga_control`, run
+
+```powershell
+docker compose --profile rga logs -f rga_control
+```
+
+To rebuild the `rga_control` image without using the build cache, run
+
+```powershell
+docker compose --profile rga build --no-cache rga_control
+```
 
 To setup ES-246 Ethernet to serial adapter, it can be used in two modes:
 

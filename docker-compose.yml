@@ -1,3 +1,5 @@
+name: rga-etl
+
 # Services without a profile (mosquitto, mysql, adminer, grafana, the monitor and the slow control
 # recorder) always start. rga_control starts only with the 'rga' profile:
 #   docker compose up -d                  # monitor + slow control recording and dashboards
